@@ -332,7 +332,7 @@ public sealed class PilaService
             if (queue.IsEmpty()) throw new PilaException($"Walang nakapila for {product.Name}. The line is empty.");
             var front = queue.Peek();
             if (product.StockQty < front.Qty)
-                throw new PilaException($"{front.TransactionNo} needs {front.Qty} {product.Name} but only {product.StockQty} left. Waiting for restock — no one behind can skip the line.");
+                throw new PilaException($"{front.TransactionNo} needs {front.Qty} {product.Name} but only {product.StockQty} left. Waiting for restock, and no one behind can skip the line.");
 
             var plan = PlanServing(new[] { productId }, null, null, 1, null);
             return Commit(plan);
@@ -396,7 +396,7 @@ public sealed class PilaService
             {
                 PilaDb.Exec(conn, tx, "UPDATE products SET stock_qty = stock_qty + $q, updated_at = $t WHERE product_id = $id",
                     ("$q", item.Qty), ("$t", now), ("$id", item.ProductId));
-                Log(conn, tx, item.ProductId, orderId, item.Qty, $"Returned — {order.TransactionNo} cancelled", now);
+                Log(conn, tx, item.ProductId, orderId, item.Qty, $"Returned ({order.TransactionNo} cancelled)", now);
             }
             int changed = PilaDb.Exec(conn, tx,
                 "UPDATE orders SET status = 'Cancelled', cancelled_at = $t, updated_at = $t WHERE order_id = $o AND status = 'On Process'",
@@ -680,7 +680,7 @@ public sealed class PilaService
                 "UPDATE products SET stock_qty = stock_qty - $q, updated_at = $t WHERE product_id = $p AND stock_qty >= $q",
                 ("$q", t.Qty), ("$t", now), ("$p", t.ProductId));
             if (a != 1 || b != 1 || c != 1) throw new PilaException("The line changed while serving. Please refresh and try again.");
-            Log(conn, tx, t.ProductId, t.OrderId, -t.Qty, $"Served — {t.TransactionNo}", now);
+            Log(conn, tx, t.ProductId, t.OrderId, -t.Qty, $"Served ({t.TransactionNo})", now);
         }
         foreach (var order in plan.Completed.Values)
         {

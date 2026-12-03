@@ -54,9 +54,9 @@ dotnet run --project src/PilaBuena
 
 Open <http://localhost:5101>. The database is created and seeded on first run.
 
-- **Admin:** `/admin` — username `admin`, password `Handaan@2026` (change via `Admin:Username` / `Admin:DefaultPassword` in `appsettings.json` before the first run).
+- **Admin:** `/admin`: username `admin`, password `Handaan@2026` (change via `Admin:Username` / `Admin:DefaultPassword` in `appsettings.json` before the first run).
 - **Database:** `src/PilaBuena/App_Data/pila_buena.db` (override with `Database:Path` or the `Database__Path` environment variable).
-- **Seed:** eight Noche Buena products shared with Bodega Buena — Spaghetti ₱120, Christmas Ham ₱850, Queso de Bola ₱400, Fruit Salad ₱180, Leche Flan ₱200, Lechon Belly ₱1,200, Embutido ₱250, Bibingka ₱150 — with small stocks (3 to 10) so lines form quickly.
+- **Seed:** eight Noche Buena products shared with Bodega Buena: Spaghetti ₱120, Christmas Ham ₱850, Queso de Bola ₱400, Fruit Salad ₱180, Leche Flan ₱200, Lechon Belly ₱1,200, Embutido ₱250, Bibingka ₱150: with small stocks (3 to 10) so lines form quickly.
 
 ## Tests
 
@@ -93,7 +93,7 @@ docs/           DATA_STRUCTURE.md, ERD.md, TESTING.md, screenshots/
 7. **Prices are server-side.** The live total on the cashier screen is display-only; the server recomputes the total from product prices. Duplicate rows for the same product are merged.
 8. **Transaction numbers** are `TN-yyMMdd-NNNN`, numbered per day.
 9. **One transaction per change.** Queue entries, order items, stock, stock log and order status change in one SQLite transaction; the in-memory queues are mutated only after commit (and rebuilt from SQLite if applying the change ever fails). On startup each product queue is rebuilt from `queue_entries` where `served_at` and `cancelled_at` are null, ordered by `queued_at`, then entry id.
-10. **“N.B. Items”** is read as “Noche Buena Items”. The unclear “?” box from the sketch is treated as “other products” — admins can add new products, each getting its own line.
+10. **“N.B. Items”** is read as “Noche Buena Items”. The unclear “?” box from the sketch is treated as “other products”: admins can add new products, each getting its own line.
 11. Admin orders are **view-only**; claiming and cancelling happen at the tracker counter, which is open to cashier staff (no separate cashier login was specified).
 12. Contact numbers are stored as digits only and one customer record is kept per contact number (name and address are updated on the next order).
 
@@ -107,4 +107,4 @@ docs/           DATA_STRUCTURE.md, ERD.md, TESTING.md, screenshots/
 | ![Admin login](docs/screenshots/07-admin-login.png) Admin sign in | ![Admin dashboard](docs/screenshots/08-admin-dashboard.png) Admin dashboard |
 | ![Admin inventory](docs/screenshots/09-admin-inventory.png) Inventory & restock | |
 
-Part of **Handaan Suite** — Pila Buena, Fiestack, Kadena Fiesta and Bodega Buena.
+Part of **Handaan Suite**: Pila Buena, Fiestack, Kadena Fiesta and Bodega Buena.

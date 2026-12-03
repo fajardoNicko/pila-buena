@@ -7,7 +7,7 @@
     <partial name="_Parol" />
     <p class="eyebrow">Cashier · Noche Buena counter</p>
     <h1>Fair line, full table.</h1>
-    <p>Enter the customer and their Noche Buena items. Every product has its own pila — the first to order is the first to be served.</p>
+    <p>Enter the customer and their Noche Buena items. Every product has its own pila, and the first to order is the first to be served.</p>
 </section>
 
 <div class="split">
@@ -65,9 +65,9 @@
                                     </select>
                                     <small class="stock-note" data-note>@if (selected != null) { @Fmt.StockText(selected) }</small>
                                 </td>
-                                <td class="num" data-price>@(selected == null ? "—" : Fmt.Peso(selected.Price))</td>
+                                <td class="num" data-price>@(selected == null ? "-" : Fmt.Peso(selected.Price))</td>
                                 <td class="num"><label class="sr-only" for="qty-@i">Quantity @(i + 1)</label><input id="qty-@i" class="qty-input" type="number" name="Lines[@i].Qty" min="1" max="@PilaService.MaxQtyPerLine" value="@(line.Qty > 0 ? line.Qty : 1)" data-qty /></td>
-                                <td class="num" data-subtotal>@(selected == null ? "—" : Fmt.Peso(selected.Price * Math.Max(1, line.Qty)))</td>
+                                <td class="num" data-subtotal>@(selected == null ? "-" : Fmt.Peso(selected.Price * Math.Max(1, line.Qty)))</td>
                                 <td><button class="btn btn-ghost icon-btn" type="button" data-remove-row aria-label="Remove row @(i + 1)"><i data-lucide="x"></i></button></td>
                             </tr>
                         }
@@ -90,9 +90,9 @@
                         </select>
                         <small class="stock-note" data-note></small>
                     </td>
-                    <td class="num" data-price>—</td>
+                    <td class="num" data-price>-</td>
                     <td class="num"><label class="sr-only" for="qty-__i__">Quantity</label><input id="qty-__i__" class="qty-input" type="number" name="Lines[__i__].Qty" min="1" max="@PilaService.MaxQtyPerLine" value="1" data-qty /></td>
-                    <td class="num" data-subtotal>—</td>
+                    <td class="num" data-subtotal>-</td>
                     <td><button class="btn btn-ghost icon-btn" type="button" data-remove-row aria-label="Remove row"><i data-lucide="x"></i></button></td>
                 </tr>
             </template>

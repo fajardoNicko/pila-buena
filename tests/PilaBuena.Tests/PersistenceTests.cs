@@ -72,7 +72,7 @@ public sealed class PersistenceTests : IDisposable
         Assert.Empty(Line(s, "Spaghetti"));
         Assert.Equal("TN-261203-0002", Place(s, "Jose Rizal", ("Bibingka", 1)).TransactionNo);
         Assert.Equal(3, Count("SELECT COUNT(*) FROM queue_entries WHERE served_at IS NOT NULL"));
-        Assert.Equal(1, Count("SELECT COUNT(*) FROM stock_log WHERE reason = 'Served — TN-261203-0001' AND change_qty = -2"));
+        Assert.Equal(1, Count("SELECT COUNT(*) FROM stock_log WHERE reason = 'Served (TN-261203-0001)' AND change_qty = -2"));
     }
 
     [Fact]

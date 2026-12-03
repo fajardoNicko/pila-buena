@@ -6,7 +6,7 @@
     <div>
         <p class="eyebrow">N.B. Items · one pila per product</p>
         <h1 class="mb-0">Noche Buena lines</h1>
-        <p class="mb-0">Orders are enqueued when saved and served first-come, first-served. When stock runs short the front order waits — nobody behind it skips the line.</p>
+        <p class="mb-0">Orders are enqueued when saved and served first-come, first-served. When stock runs short the front order waits, and nobody behind it skips the line.</p>
     </div>
 </div>
 
@@ -32,7 +32,7 @@
             <dl class="queue-stats">
                 <div><dt>Stock</dt><dd class="num">@p.StockQty</dd></div>
                 <div><dt>Waiting</dt><dd class="num">@card.Waiting</dd></div>
-                <div><dt>Next</dt><dd class="num">@(card.Tickets.Length == 0 ? "—" : card.Tickets[0].Ticket.TransactionNo[^4..])</dd></div>
+                <div><dt>Next</dt><dd class="num">@(card.Tickets.Length == 0 ? "-" : card.Tickets[0].Ticket.TransactionNo[^4..])</dd></div>
             </dl>
             @if (card.Peeked)
             {
@@ -69,7 +69,7 @@
                 </ol>
                 @if (card.Blocked)
                 {
-                    <p class="queue-note"><i data-lucide="hourglass"></i> Waiting for restock — @card.Tickets[0].Ticket.TransactionNo needs @card.Tickets[0].Ticket.Qty, only @p.StockQty left.</p>
+                    <p class="queue-note"><i data-lucide="hourglass"></i> Waiting for restock: @card.Tickets[0].Ticket.TransactionNo needs @card.Tickets[0].Ticket.Qty, only @p.StockQty left.</p>
                 }
             }
             <div class="queue-actions">

@@ -1,10 +1,10 @@
-# Pila Buena — testing results (2026-12-03)
+# Pila Buena: testing results (2026-12-03)
 
 ## Automated tests (`dotnet test`)
 
 **31 passed, 0 failed.**
 
-### OrderQueueTests (13) — the hand-written queue
+### OrderQueueTests (13): the hand-written queue
 - New_queue_is_empty
 - Enqueue_multiple_orders_counts_and_links_front_to_rear
 - Dequeue_follows_first_in_first_out
@@ -19,7 +19,7 @@
 - Board_keeps_an_independent_queue_per_product
 - One_order_can_wait_in_several_queues_and_be_removed_from_all
 
-### PersistenceTests (16) — service + SQLite (temp database; “restart” = new `PilaService` over the same file)
+### PersistenceTests (16): service + SQLite (temp database; “restart” = new `PilaService` over the same file)
 - Seed_creates_eight_products_with_small_stock_and_empty_lines
 - Saving_an_order_generates_tn_computes_total_and_serves_when_stock_allows
 - Duplicate_rows_are_merged_and_client_prices_are_ignored
@@ -45,7 +45,7 @@
 
 Python scripts drove the running app over HTTP with cookies and antiforgery tokens. All passed:
 
-1. **Cashier/queues/tracker** — `PILA CASHIER/QUEUE/TRACKER SMOKE OK`
+1. **Cashier/queues/tracker**: `PILA CASHIER/QUEUE/TRACKER SMOKE OK`
    - Validation errors for empty name, short contact, no products.
    - Order 1 (Ham ×3, Spaghetti ×2) served at once, Done; server total ₱2,790.00 although bogus client prices were posted.
    - Orders 2–4 queue for Ham: “You are #1 / #2 / #3 in line for Christmas Ham”; order 3 waits behind order 2 even though one ham is left (strict FIFO).
@@ -54,14 +54,14 @@ Python scripts drove the running app over HTTP with cookies and antiforgery toke
    - Claim slip → Claim → Claimed; second claim refused.
    - Cancel order 2 → removed from every line, order 3 auto-served and Done, order 4 moves to #1.
    - Search by name, contact digits and T.N.; POST without antiforgery token → 400; unknown page → 404.
-2. **Restart #1** (same database, app restarted) — `PILA RESTART SMOKE OK after tracker`: Ham line rebuilt with order 4 at #1, cancelled and claimed statuses kept.
-3. **Admin** — `PILA ADMIN SMOKE OK`
+2. **Restart #1** (same database, app restarted): `PILA RESTART SMOKE OK after tracker`: Ham line rebuilt with order 4 at #1, cancelled and claimed statuses kept.
+3. **Admin**: `PILA ADMIN SMOKE OK`
    - Anonymous admin POST redirected to login; wrong password rejected (401); login works.
    - Dashboard: sales today ₱8,090 (cancelled order excluded), inventory with indicators.
    - Inventory filter “Stock out”; restock Ham +3 auto-served order 4 and moved it to Done; invalid restock quantity rejected.
    - Duplicate product rejected; new product “Buko Pandan” gets its own line; an order waits in it and a restock serves it.
    - View-only orders list with status filter and search; stock log shows Restock, Served and Returned rows; sign out.
-4. **Restart #2** — `PILA RESTART SMOKE OK after admin`: all lines empty as expected, new product and Done status persisted.
+4. **Restart #2**: `PILA RESTART SMOKE OK after admin`: all lines empty as expected, new product and Done status persisted.
 
 ## Visual checks
 

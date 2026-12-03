@@ -51,8 +51,8 @@
       var note = row.querySelector('[data-note]');
       note.className = 'stock-note';
       if (!opt || opt.value === '0') {
-        row.querySelector('[data-price]').textContent = '—';
-        row.querySelector('[data-subtotal]').textContent = '—';
+        row.querySelector('[data-price]').textContent = '-';
+        row.querySelector('[data-subtotal]').textContent = '-';
         note.textContent = '';
         return;
       }
@@ -62,8 +62,8 @@
       row.querySelector('[data-price]').textContent = money(price);
       row.querySelector('[data-subtotal]').textContent = money(price * qty);
       total += price * qty;
-      if (stock <= 0) { note.textContent = 'Stock out — order will wait in line for restock'; note.classList.add('is-out'); }
-      else if (qty > stock) { note.textContent = 'Only ' + stock + ' left — order may wait in line'; note.classList.add('is-low'); }
+      if (stock <= 0) { note.textContent = 'Stock out, order will wait in line for restock'; note.classList.add('is-out'); }
+      else if (qty > stock) { note.textContent = 'Only ' + stock + ' left, order may wait in line'; note.classList.add('is-low'); }
       else if (stock <= low) { note.textContent = 'Last stock · ' + stock + ' left'; note.classList.add('is-low'); }
       else { note.textContent = stock + ' in stock'; }
     });
