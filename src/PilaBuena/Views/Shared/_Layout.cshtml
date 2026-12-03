@@ -1,5 +1,6 @@
 @{
     var path = Context.Request.Path.Value ?? "/";
+    var isAdmin = User.Identity?.IsAuthenticated == true;
     string Active(string prefix) => (prefix == "/" ? path == "/" || path.StartsWith("/cashier") : path.StartsWith(prefix)) ? "active" : "";
 }
 <!DOCTYPE html>
@@ -32,6 +33,7 @@
                 <a href="/queues" class="@Active("/queues")"><i data-lucide="list-ordered"></i> N.B. Items</a>
                 <a href="/tracker" class="@Active("/tracker")"><i data-lucide="columns-2"></i> On Process / Done</a>
                 <a href="/track" class="@(path == "/track" ? "active" : "")"><i data-lucide="users"></i> My place</a>
+                <a href="/admin" class="@Active("/admin")"><i data-lucide="@(isAdmin ? "layout-dashboard" : "lock-keyhole")"></i> Admin</a>
             </nav>
         </div>
     </header>

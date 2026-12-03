@@ -1,0 +1,47 @@
+@model AdminOrdersModel
+@{
+    ViewData["Title"] = "Orders";
+}
+<partial name="_AdminTabs" />
+<p class="muted">View-only. Claiming and cancelling happen at the <a href="/tracker">On Process / Done</a> counter.</p>
+<form class="search-row" method="get" action="/admin/orders" role="search">
+    <input type="hidden" name="status" value="@(Model.Status == "all" ? "" : Model.Status.Replace(" ", "-"))" />
+    <label class="sr-only" for="q">Search orders</label>
+    <input id="q" name="q" type="search" value="@Model.Query" maxlength="60" placeholder="T.N., name or contact number" />
+    <button class="btn btn-secondary" type="submit"><i data-lucide="search"></i> Search</button>
+</form>
+<div class="row mb-3">
+    <a class="chip @(Model.Status == "all" ? "active" : "")" href="/admin/orders?q=@Model.Query">All <span class="num">@Model.Counts.Values.Sum()</span></a>
+    @foreach (var (status, count) in Model.Counts)
+    {
+        <a class="chip @(Model.Status == status ? "active" : "")" href="/admin/orders?status=@status.Replace(" ", "-")&q=@Model.Query">@status <span class="num">@count</span></a>
+    }
+</div>
+@if (Model.Orders.Length == 0)
+{
+    <div class="empty"><i data-lucide="receipt-text"></i><h3>Walang order dito</h3><p>No orders match this view yet.</p></div>
+}
+else
+{
+    <div class="table-wrap">
+        <table class="table">
+            <thead><tr><th>T.N.</th><th>Customer</th><th>Contact</th><th>Products</th><th>Served</th><th>Status</th><th>Ordered</th><th class="num">Total</th></tr></thead>
+            <tbody>
+                @foreach (var o in Model.Orders)
+                {
+                    <tr>
+                        <td class="num"><a class="tn" href="/track?tn=@o.TransactionNo">@o.TransactionNo</a></td>
+                        <td>@o.CustomerName</td>
+                        <td class="num">@Fmt.Contact(o.ContactNo)</td>
+                        <td class="text-small">@string.Join(", ", o.Items.Select(i => $"{i.ProductName} × {i.Qty}"))</td>
+                        <td class="num">@o.ServedCount/@o.Items.Length</td>
+                        <td><span class="@Fmt.StatusBadge(o.Status)">@o.Status</span></td>
+                        <td class="num">@Fmt.Date(o.OrderDate)</td>
+                        <td class="num">@Fmt.Peso(o.TotalSale)</td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot><tr><td colspan="7">Total sales shown (excluding cancelled)</td><td class="num">@Fmt.Peso(Model.Orders.Where(o => o.Status != OrderStatus.Cancelled).Sum(o => o.TotalSale))</td></tr></tfoot>
+        </table>
+    </div>
+}

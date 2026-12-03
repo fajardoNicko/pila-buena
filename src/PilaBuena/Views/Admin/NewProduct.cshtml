@@ -1,0 +1,41 @@
+@model ProductFormModel
+@{
+    ViewData["Title"] = "Add product";
+}
+<partial name="_AdminTabs" />
+<form class="panel product-form" method="post" action="/admin/products/new" asp-antiforgery="true">
+    @if (Model.Errors.Length > 0)
+    {
+        <div class="alert alert-error" role="alert"><i data-lucide="circle-alert"></i><div><strong>Pakiayos muna:</strong><ul class="mb-0">@foreach (var e in Model.Errors) { <li>@e</li> }</ul></div></div>
+    }
+    <p class="muted">A new product gets its own empty waiting line right away.</p>
+    <div class="field">
+        <label for="Name">Product name</label>
+        <input id="Name" name="Name" type="text" required maxlength="60" value="@Model.Name" placeholder="e.g. Buko Pandan" />
+    </div>
+    <div class="grid grid-3 gap-tight">
+        <div class="field">
+            <label for="Price">Price (₱)</label>
+            <input id="Price" name="Price" type="number" min="1" step="0.01" required value="@(Model.Price > 0 ? Model.Price.ToString(System.Globalization.CultureInfo.InvariantCulture) : "")" />
+        </div>
+        <div class="field">
+            <label for="StockQty">Opening stock</label>
+            <input id="StockQty" name="StockQty" type="number" min="0" max="10000" required value="@Model.StockQty" />
+        </div>
+        <div class="field">
+            <label for="LowStockLevel">“Last stock” at</label>
+            <input id="LowStockLevel" name="LowStockLevel" type="number" min="0" max="1000" required value="@Model.LowStockLevel" />
+            <span class="hint">Show the gold ribbon at or below this count.</span>
+        </div>
+    </div>
+    <div class="field">
+        <label for="Icon">Icon</label>
+        <select id="Icon" name="Icon">
+            @foreach (var icon in AdminController.Icons)
+            {
+                <option value="@icon" selected="@(icon == Model.Icon)">@icon</option>
+            }
+        </select>
+    </div>
+    <button class="btn btn-primary" type="submit" data-busy-text="Saving…"><i data-lucide="package-plus"></i> Add to the counter</button>
+</form>

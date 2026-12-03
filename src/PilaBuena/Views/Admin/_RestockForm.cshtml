@@ -1,0 +1,7 @@
+@model InventoryRow
+<form class="inline-form" method="post" action="/admin/products/@Model.Product.Id/restock" asp-antiforgery="true">
+    <input type="hidden" name="returnUrl" value="@(Context.Request.Path + Context.Request.QueryString)" />
+    <label class="sr-only" for="rq-@Model.Product.Id">Add stock for @Model.Product.Name</label>
+    <input id="rq-@Model.Product.Id" type="number" name="qty" min="1" max="10000" value="@(Model.Product.StockQty <= Model.Product.LowStockLevel ? 5 : 1)" required />
+    <button class="btn btn-pine btn-sm" type="submit" data-busy-text="Restocking…"><i data-lucide="package-plus"></i> Restock</button>
+</form>

@@ -1,0 +1,53 @@
+@model AdminDashboardModel
+@{
+    ViewData["Title"] = "Dashboard";
+    var s = Model.Stats;
+}
+<partial name="_AdminTabs" />
+
+<div class="grid grid-4 mb-3">
+    <div class="stat"><div class="stat-label">Sales today</div><div class="stat-value">@Fmt.PesoShort(s.SalesToday)</div><span class="muted text-small num">@s.OrdersToday order@(s.OrdersToday == 1 ? "" : "s") · all-time @Fmt.PesoShort(s.TotalSales)</span></div>
+    <div class="stat"><div class="stat-label">On Process</div><div class="stat-value">@s.OnProcess</div><span class="muted text-small num">@s.Waiting tickets waiting in lines</span></div>
+    <div class="stat"><div class="stat-label">Done</div><div class="stat-value">@s.Done</div><span class="muted text-small num">@s.Claimed claimed · @s.Cancelled cancelled</span></div>
+    <div class="stat @(s.LowStock + s.StockOut > 0 ? "warn" : "")"><div class="stat-label">Low stock · Stock out</div><div class="stat-value">@s.LowStock · @s.StockOut</div><a class="text-small" href="/admin/inventory?filter=low">Review</a></div>
+</div>
+
+<section class="mb-3">
+    <div class="card-head"><h2>Remaining inventory</h2><a class="btn btn-ghost btn-sm" href="/admin/inventory">Full inventory</a></div>
+    <partial name="_InventoryTable" model="Model.Inventory" />
+</section>
+
+<div class="grid grid-2">
+    <section class="card">
+        <div class="card-head"><h2>Latest orders</h2><a class="btn btn-ghost btn-sm" href="/admin/orders">All orders</a></div>
+        @if (Model.Recent.Length == 0)
+        {
+            <div class="empty"><i data-lucide="receipt-text"></i><h3>Wala pang order</h3><p>Orders saved at the cashier appear here.</p></div>
+        }
+        else
+        {
+            <ul class="mini-list">
+                @foreach (var o in Model.Recent)
+                {
+                    <li><a class="num tn" href="/track?tn=@o.TransactionNo">@o.TransactionNo</a> <span>@o.CustomerName</span> <span class="num muted">@o.ServedCount/@o.Items.Length</span> <span class="@Fmt.StatusBadge(o.Status)">@o.Status</span></li>
+                }
+            </ul>
+        }
+    </section>
+    <section class="card">
+        <div class="card-head"><h2>Stock log</h2><a class="btn btn-ghost btn-sm" href="/admin/stock-log">Full log</a></div>
+        @if (Model.Log.Length == 0)
+        {
+            <p class="muted mb-0">No stock movements yet.</p>
+        }
+        else
+        {
+            <ul class="mini-list">
+                @foreach (var l in Model.Log)
+                {
+                    <li><span class="num @(l.Change < 0 ? "chg-out" : "chg-in")">@(l.Change > 0 ? "+" : "")@l.Change</span> <strong>@l.Product</strong> <span class="muted text-small">@l.Reason</span></li>
+                }
+            </ul>
+        }
+    </section>
+</div>
