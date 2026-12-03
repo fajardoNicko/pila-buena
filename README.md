@@ -84,6 +84,8 @@ docs/           DATA_STRUCTURE.md, ERD.md, TESTING.md, screenshots/
 
 ## Assumptions
 
+**Design note:** the guideline suggests one shared "Pasko sa Gabi" palette and font pair for all four apps. At the client's request, each Handaan Suite app now has its own visual identity instead (Fiestack: fiesta street poster, Kadena Fiesta: komiks and teatro poster, Bodega Buena and Pila Buena: sari-sari and palengke signage). The required data structures, features and database rules are unchanged.
+
 1. **Strict FIFO per product.** A line is served from the front while stock ≥ the front order’s quantity for that product. If the front order needs more than what is left, it waits and nobody behind it skips ahead (the card shows “Waiting for restock”).
 2. **Orders are never refused for low stock.** When a product is out, new orders still join its line and wait; the cashier sees Last stock / Stock out notes on each row and in the Peek panel.
 3. **Saving enqueues and auto-serves.** Saving an order enqueues it into the line of every product it contains and immediately serves those lines. A restock adds stock and auto-serves waiting orders until stock runs out again. “Serve next” is a manual one-ticket serve that explains why it cannot serve when the front order is waiting.
