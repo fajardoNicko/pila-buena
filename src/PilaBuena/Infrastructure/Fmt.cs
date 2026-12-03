@@ -30,11 +30,16 @@ public static class Fmt
 
     public static string StatusBadge(string status) => status switch
     {
-        OrderStatus.Done => "badge badge-gold",
-        OrderStatus.Claimed => "badge badge-ok",
-        OrderStatus.Cancelled => "badge badge-muted",
-        _ => "badge badge-low",
+        OrderStatus.Done => "badge badge-done",
+        OrderStatus.Claimed => "badge badge-claimed",
+        OrderStatus.Cancelled => "badge badge-cancelled",
+        _ => "badge badge-process",
     };
+
+    private static readonly string[] Paints = { "paint-red", "paint-cobalt", "paint-yellow", "paint-green" };
+    public static string Paint(int id) => Paints[((id % Paints.Length) + Paints.Length - 1) % Paints.Length];
+
+    public static string Short(string transactionNo) => transactionNo.Length > 4 ? transactionNo[^4..] : transactionNo;
 
     public static string Ordinal(int n) => "#" + n.ToString(CultureInfo.InvariantCulture);
 }

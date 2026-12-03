@@ -51,7 +51,7 @@
       var note = row.querySelector('[data-note]');
       note.className = 'stock-note';
       if (!opt || opt.value === '0') {
-        row.querySelector('[data-price]').textContent = '-';
+        row.querySelector('td[data-price]').textContent = '-';
         row.querySelector('[data-subtotal]').textContent = '-';
         note.textContent = '';
         return;
@@ -59,7 +59,7 @@
       var price = parseFloat(opt.getAttribute('data-price')) || 0;
       var stock = parseInt(opt.getAttribute('data-stock'), 10) || 0;
       var low = parseInt(opt.getAttribute('data-low'), 10) || 0;
-      row.querySelector('[data-price]').textContent = money(price);
+      row.querySelector('td[data-price]').textContent = money(price);
       row.querySelector('[data-subtotal]').textContent = money(price * qty);
       total += price * qty;
       if (stock <= 0) { note.textContent = 'Stock out, order will wait in line for restock'; note.classList.add('is-out'); }

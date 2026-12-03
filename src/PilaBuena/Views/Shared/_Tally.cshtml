@@ -1,0 +1,13 @@
+@model int
+@{
+    var n = Math.Max(0, Math.Min(Model, 30));
+    var groups = n / 5;
+    var rem = n % 5;
+    var remWidth = rem * 6 + 4;
+    var remPath = string.Join(" ", Enumerable.Range(0, rem).Select(k => FormattableString.Invariant($"M{5 + k * 6} {3 + (k % 2) * 0.6} L{5.4 + k * 6 - (k % 2) * 0.7} {22.6 + (k % 2) * 0.4}")));
+}
+<span class="tally" aria-hidden="true">@for (int g = 0; g < groups; g++)
+    {<svg class="tally-group" viewBox="0 0 32 26" focusable="false"><path d="M5 3.5 L5.6 22.5 M11 3 L11.3 23 M17 3.8 L16.7 22.6 M23 3.2 L23.5 22.8" /><path d="M1.5 19.5 L29.5 6" /></svg>}@if (rem > 0)
+    {<svg class="tally-group" viewBox="0 0 @remWidth 26" style="width:@(remWidth)px" focusable="false"><path d="@remPath" /></svg>}@if (Model > 30)
+    {<span class="tally-more">+@(Model - 30)</span>}@if (Model == 0)
+    {<span class="tally-none">-</span>}</span>

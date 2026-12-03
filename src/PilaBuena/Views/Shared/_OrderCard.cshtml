@@ -1,34 +1,37 @@
 @model Order
 @{
     var o = Model;
-    var pct = o.Items.Length == 0 ? 0 : o.ServedCount * 100 / o.Items.Length;
 }
-<article class="order-card status-@o.Status.Replace(" ", "-").ToLowerInvariant()">
-    <header class="order-card-head">
-        <a class="num tn" href="/track?tn=@o.TransactionNo">@o.TransactionNo</a>
+<article class="order-slip status-@o.Status.Replace(" ", "-").ToLowerInvariant()">
+    <span class="pin" aria-hidden="true"></span>
+    <header class="slip-top">
+        <a class="num tn slip-tn-link" href="/track?tn=@o.TransactionNo">@o.TransactionNo</a>
         <span class="@Fmt.StatusBadge(o.Status)">@o.Status</span>
     </header>
-    <p class="order-who"><strong>@o.CustomerName</strong> <span class="muted num">· @Fmt.Contact(o.ContactNo)</span></p>
-    <p class="muted text-small order-when">Ordered @Fmt.Date(o.OrderDate)@if (o.DoneAt.HasValue) { <span> · Done @Fmt.Time(o.DoneAt.Value)</span> }@if (o.ClaimedAt.HasValue) { <span> · Claimed @Fmt.Time(o.ClaimedAt.Value)</span> }</p>
-    <ul class="order-items">
+    <p class="slip-who"><strong>@o.CustomerName</strong> <span class="num">@Fmt.Contact(o.ContactNo)</span></p>
+    <p class="slip-when num">Ordered @Fmt.Date(o.OrderDate)@if (o.DoneAt.HasValue) { <span> · Done @Fmt.Time(o.DoneAt.Value)</span> }@if (o.ClaimedAt.HasValue) { <span> · Claimed @Fmt.Time(o.ClaimedAt.Value)</span> }</p>
+    <ul class="slip-items">
         @foreach (var i in o.Items)
         {
-            <li class="@(i.Served ? "is-served" : "")"><i data-lucide="@(i.Served ? "circle-check" : "circle-dashed")"></i> @i.ProductName <span class="num muted">× @i.Qty</span></li>
+            <li class="@(i.Served ? "is-served" : "")"><i data-lucide="@(i.Served ? "square-check" : "square")"></i><span>@i.ProductName</span> <span class="num slip-qty">× @i.Qty</span></li>
         }
     </ul>
-    <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="@o.Items.Length" aria-valuenow="@o.ServedCount" aria-label="Serving progress">
-        <span style="width:@(pct)%"></span>
+    <div class="punch-row">
+        <span class="punches" role="progressbar" aria-valuemin="0" aria-valuemax="@o.Items.Length" aria-valuenow="@o.ServedCount" aria-label="Serving progress">
+            @foreach (var i in o.Items)
+            {
+                <span class="punch @(i.Served ? "is-punched" : "")"></span>
+            }
+        </span>
+        <span class="punch-text num"><strong>@o.ServedCount/@o.Items.Length</strong> served · @Fmt.Peso(o.TotalSale)</span>
     </div>
-    <div class="row-between order-foot">
-        <span class="text-small num"><strong>@o.ServedCount/@o.Items.Length</strong> served · @Fmt.Peso(o.TotalSale)</span>
-        <span class="text-small">@(o.Status == OrderStatus.Claimed ? "Claimed" : o.Status == OrderStatus.Done ? "Ready to claim" : "Not yet claimable")</span>
-    </div>
+    <p class="slip-claim">@(o.Status == OrderStatus.Claimed ? "Claimed" : o.Status == OrderStatus.Done ? "Ready to claim" : "Not yet claimable")</p>
     @if (ViewData["Actions"] as bool? != false)
     {
-        <div class="order-actions">
+        <div class="slip-actions">
             @if (o.Status == OrderStatus.OnProcess)
             {
-                <a class="btn btn-ghost btn-sm" href="/track?tn=@o.TransactionNo"><i data-lucide="users"></i> Position</a>
+                <a class="btn btn-ghost btn-sm" href="/track?tn=@o.TransactionNo"><i data-lucide="ticket"></i> Position</a>
                 <form method="post" action="/tracker/@o.Id/cancel" asp-antiforgery="true" data-confirm="Cancel @o.TransactionNo and remove it from every line?">
                     <input type="hidden" name="returnUrl" value="/tracker" />
                     <button class="btn btn-danger-ghost btn-sm" type="submit"><i data-lucide="circle-x"></i> Cancel</button>

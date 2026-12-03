@@ -2,6 +2,7 @@
     var path = Context.Request.Path.Value ?? "/";
     var isAdmin = User.Identity?.IsAuthenticated == true;
     string Active(string prefix) => (prefix == "/" ? path == "/" || path.StartsWith("/cashier") : path.StartsWith(prefix)) ? "active" : "";
+    string Current(string prefix) => Active(prefix) == "active" ? "page" : "false";
 }
 <!DOCTYPE html>
 <html lang="en">
@@ -10,44 +11,47 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>@(ViewData["Title"] is string t ? t + " · " : "")Pila Buena</title>
     <meta name="description" content="Pila Buena: fair line, full table. Noche Buena ordering with one waiting line per product." />
+    <meta name="theme-color" content="#1F4FD8" />
     <link rel="icon" href="~/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="~/css/fonts.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/handaan.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/pila.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/palengke.css" asp-append-version="true" />
 </head>
 <body>
-    <header class="hd-header">
-        <div class="container">
-            <a class="brand" href="/">
-                <img src="~/img/logo.svg" alt="" />
-                <span>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="stall">
+        <div class="awning" aria-hidden="true"></div>
+        <div class="container stall-bar">
+            <a class="stall-sign" href="/">
+                <img src="~/img/logo.svg" alt="" width="52" height="52" />
+                <span class="stall-sign-text">
                     <span class="brand-name">Pila Buena</span>
                     <span class="brand-tag">Fair line, full table.</span>
                 </span>
             </a>
-            <button class="nav-toggle" type="button" aria-label="Open menu" data-nav-toggle><i data-lucide="menu"></i></button>
-            <nav class="hd-nav" data-nav>
-                <a href="/" class="@Active("/")"><i data-lucide="store"></i> Cashier</a>
-                <a href="/queues" class="@Active("/queues")"><i data-lucide="list-ordered"></i> N.B. Items</a>
-                <a href="/tracker" class="@Active("/tracker")"><i data-lucide="columns-2"></i> On Process / Done</a>
-                <a href="/track" class="@(path == "/track" ? "active" : "")"><i data-lucide="users"></i> My place</a>
-                <a href="/admin" class="@Active("/admin")"><i data-lucide="@(isAdmin ? "layout-dashboard" : "lock-keyhole")"></i> Admin</a>
+            <button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" data-nav-toggle><i data-lucide="menu"></i><span>Menu</span></button>
+            <nav class="stall-nav" data-nav aria-label="Main">
+                <a href="/" class="@Active("/")" aria-current="@Current("/")"><i data-lucide="store"></i> Cashier</a>
+                <a href="/queues" class="@Active("/queues")" aria-current="@Current("/queues")"><i data-lucide="list-ordered"></i> N.B. Items</a>
+                <a href="/tracker" class="@Active("/tracker")" aria-current="@Current("/tracker")"><i data-lucide="columns-2"></i> On Process / Done</a>
+                <a href="/track" class="@(path == "/track" ? "active" : "")" aria-current="@(path == "/track" ? "page" : "false")"><i data-lucide="ticket"></i> My place</a>
+                <a href="/admin" class="@Active("/admin")" aria-current="@Current("/admin")"><i data-lucide="@(isAdmin ? "book-open" : "lock-keyhole")"></i> Admin</a>
             </nav>
         </div>
     </header>
-    <div class="banderitas" aria-hidden="true"></div>
+    <div class="jeep-band" aria-hidden="true"></div>
 
-    <main class="page">
+    <main class="page" id="main">
         <div class="container">
             <partial name="_Flash" />
             @RenderBody()
         </div>
     </main>
 
-    <footer class="hd-footer">
-        <div class="container">
-            <span>Pila Buena · part of <strong>Handaan Suite</strong></span>
-            <span>Maligayang Pasko at Manigong Bagong Taon!</span>
+    <footer class="site-foot">
+        <div class="jeep-band" aria-hidden="true"></div>
+        <div class="container site-foot-row">
+            <p class="site-foot-greet"><partial name="_Parol" /> Maligayang Pasko at Manigong Bagong Taon!</p>
+            <p class="site-foot-small">Pila Buena · one pila per product · part of <strong>Handaan Suite</strong></p>
         </div>
     </footer>
 
