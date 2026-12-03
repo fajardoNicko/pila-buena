@@ -1,0 +1,57 @@
+@model TrackModel
+@{
+    ViewData["Title"] = Model.Order == null ? "Find my place in line" : Model.Order.TransactionNo;
+    var o = Model.Order;
+}
+<div class="page-head">
+    <p class="eyebrow">Customer · position in line</p>
+    <h1>Nasaan na ako sa pila?</h1>
+    <p>Enter the transaction number on your slip to see your place in every product line.</p>
+</div>
+<form class="search-row" method="get" action="/track" role="search">
+    <label class="sr-only" for="tn">Transaction number</label>
+    <input id="tn" name="tn" type="search" value="@Model.Tn" maxlength="30" placeholder="TN-261203-0001" autocomplete="off" />
+    <button class="btn btn-primary" type="submit"><i data-lucide="search"></i> Find my order</button>
+</form>
+
+@if (Model.Tn != null && o == null)
+{
+    <div class="empty"><i data-lucide="search-x"></i><h3>Walang nahanap</h3><p>No order has the T.N. “@Model.Tn”. Please check the slip — it looks like TN-261203-0001.</p></div>
+}
+else if (o != null)
+{
+    var first = Model.Positions.Where(p => p.Position > 0).OrderBy(p => p.Position).FirstOrDefault();
+    <section class="panel ornament tn-card">
+        <p class="eyebrow mb-0">Transaction number</p>
+        <p class="tn-big num">@o.TransactionNo</p>
+        <p class="muted">@o.CustomerName · @Fmt.Date(o.OrderDate)</p>
+        @if (o.Status == OrderStatus.OnProcess && first != null)
+        {
+            <p class="line-callout">You are <strong class="num">#@first.Position</strong> in line@(Model.Positions.Count(p => p.Position > 0) > 1 ? " (your best spot)" : "") for <strong>@first.ProductName</strong>.</p>
+        }
+        else if (o.Status == OrderStatus.Done)
+        {
+            <p class="line-callout">Tapos na! Every item is served. Present your claim slip at the counter.</p>
+        }
+        else if (o.Status == OrderStatus.Claimed)
+        {
+            <p class="line-callout">Claimed @(o.ClaimedAt.HasValue ? Fmt.Date(o.ClaimedAt.Value) : ""). Salamat at Maligayang Pasko!</p>
+        }
+        else if (o.Status == OrderStatus.Cancelled)
+        {
+            <p class="line-callout">This order was cancelled and removed from every line.</p>
+        }
+        <div class="row mb-2">
+            <span class="@Fmt.StatusBadge(o.Status)">@o.Status</span>
+            <span class="muted text-small num">@o.ServedCount of @o.Items.Length served · Total @Fmt.Peso(o.TotalSale)</span>
+        </div>
+        <partial name="_Positions" model="(o, Model.Positions)" />
+    </section>
+    <div class="row mt-3">
+        @if (o.Status == OrderStatus.Done || o.Status == OrderStatus.Claimed)
+        {
+            <a class="btn btn-secondary" href="/tracker/@o.TransactionNo/slip"><i data-lucide="printer"></i> Claim slip</a>
+        }
+        <a class="btn btn-ghost" href="/tracker"><i data-lucide="columns-2"></i> On Process / Done</a>
+    </div>
+}

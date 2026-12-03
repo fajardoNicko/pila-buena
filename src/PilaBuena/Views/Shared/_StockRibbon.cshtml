@@ -1,0 +1,9 @@
+@model Product
+@if (Model.State == StockState.StockOut)
+{
+    <span class="ribbon ribbon-out">Stock out</span>
+}
+else if (Model.State == StockState.LastStock)
+{
+    <span class="ribbon">Last stock!</span>
+}

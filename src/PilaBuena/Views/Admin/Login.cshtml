@@ -1,0 +1,25 @@
+@model string?
+@{
+    ViewData["Title"] = "Admin sign in";
+}
+<div class="panel login-card ornament">
+    <p class="eyebrow">Pila Buena · Admin</p>
+    <h1>Sign in</h1>
+    <p class="muted">Monitor stock, restock the lines and review sales. Orders are view-only here.</p>
+    @if (ViewData["Error"] is string err)
+    {
+        <div class="alert alert-error" role="alert"><i data-lucide="circle-alert"></i><span>@err</span></div>
+    }
+    <form method="post" action="/admin/login" asp-antiforgery="true">
+        <input type="hidden" name="returnUrl" value="@Model" />
+        <div class="field">
+            <label for="username">Username</label>
+            <input id="username" name="username" type="text" autocomplete="username" required maxlength="40" value="@ViewData["Username"]" />
+        </div>
+        <div class="field">
+            <label for="password">Password</label>
+            <input id="password" name="password" type="password" autocomplete="current-password" required maxlength="100" />
+        </div>
+        <button class="btn btn-primary btn-block" type="submit"><i data-lucide="log-in"></i> Sign in</button>
+    </form>
+</div>

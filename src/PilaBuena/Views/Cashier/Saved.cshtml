@@ -1,0 +1,27 @@
+@model SavedModel
+@{
+    var o = Model.Order;
+    ViewData["Title"] = o.TransactionNo;
+}
+@if (Model.JustSaved)
+{
+    <div class="alert alert-success" role="status"><i data-lucide="party-popper"></i><span>Salamat! The order is saved and in line. Give the customer their T.N.</span></div>
+}
+<section class="panel ornament tn-card">
+    <p class="eyebrow mb-0">Transaction number</p>
+    <p class="tn-big num">@o.TransactionNo</p>
+    <p class="muted">@o.CustomerName · <span class="num">@Fmt.Contact(o.ContactNo)</span> · @Fmt.Date(o.OrderDate)</p>
+    <span class="@Fmt.StatusBadge(o.Status)">@o.Status</span>
+    <span class="muted text-small num">@o.ServedCount of @o.Items.Length served · Total @Fmt.Peso(o.TotalSale)</span>
+    <hr class="gold-rule" />
+    <partial name="_Positions" model="(o, Model.Positions)" />
+</section>
+<div class="row mt-3">
+    <a class="btn btn-primary" href="/"><i data-lucide="plus"></i> New order</a>
+    <a class="btn btn-secondary" href="/track?tn=@o.TransactionNo"><i data-lucide="users"></i> Track position</a>
+    @if (o.Status == OrderStatus.Done)
+    {
+        <a class="btn btn-ghost" href="/tracker/@o.TransactionNo/slip"><i data-lucide="printer"></i> Claim slip</a>
+    }
+    <a class="btn btn-ghost" href="/queues"><i data-lucide="list-ordered"></i> View lines</a>
+</div>

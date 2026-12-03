@@ -1,0 +1,24 @@
+@model StockLogEntry[]
+@{
+    ViewData["Title"] = "Stock log";
+}
+<partial name="_AdminTabs" />
+<p class="muted">Every stock movement: opening stock, restocks, items served from a line and stock returned by cancellations. Newest first.</p>
+@if (Model.Length == 0)
+{
+    <div class="empty"><i data-lucide="history"></i><h3>Wala pang galaw</h3><p>No stock movements yet.</p></div>
+}
+else
+{
+    <div class="table-wrap">
+        <table class="table">
+            <thead><tr><th>When</th><th>Product</th><th class="num">Change</th><th>Reason</th></tr></thead>
+            <tbody>
+                @foreach (var l in Model)
+                {
+                    <tr><td class="num">@l.When</td><td>@l.Product</td><td class="num @(l.Change < 0 ? "chg-out" : "chg-in")">@(l.Change > 0 ? "+" : "")@l.Change</td><td>@l.Reason</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

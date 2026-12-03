@@ -1,0 +1,21 @@
+@model (Order Order, LinePosition[] Positions)
+<ul class="position-list">
+    @foreach (var p in Model.Positions)
+    {
+        <li class="@(p.Served ? "is-served" : p.WaitingForRestock ? "is-blocked" : "")">
+            <i data-lucide="@(p.Served ? "circle-check" : "users")"></i>
+            @if (p.Served)
+            {
+                <span><strong>@p.ProductName</strong> × <span class="num">@p.Qty</span> — served@(Model.Order.Status == OrderStatus.Claimed ? " and claimed" : ", ready to claim").</span>
+            }
+            else if (p.Position > 0)
+            {
+                <span>You are <strong class="num">#@p.Position</strong> in line for <strong>@p.ProductName</strong> × <span class="num">@p.Qty</span> <span class="muted num">(@p.InLine waiting)</span>@if (p.WaitingForRestock) { <span class="badge badge-low">Waiting for restock</span> }</span>
+            }
+            else
+            {
+                <span><strong>@p.ProductName</strong> × <span class="num">@p.Qty</span> — not in line (@Model.Order.Status).</span>
+            }
+        </li>
+    }
+</ul>

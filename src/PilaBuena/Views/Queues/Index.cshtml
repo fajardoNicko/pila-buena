@@ -1,0 +1,83 @@
+@model QueuesModel
+@{
+    ViewData["Title"] = "N.B. Items";
+}
+<div class="page-head row-between">
+    <div>
+        <p class="eyebrow">N.B. Items · one pila per product</p>
+        <h1 class="mb-0">Noche Buena lines</h1>
+        <p class="mb-0">Orders are enqueued when saved and served first-come, first-served. When stock runs short the front order waits — nobody behind it skips the line.</p>
+    </div>
+</div>
+
+<div class="grid grid-3 mb-3">
+    <div class="stat"><div class="stat-label">Waiting in all lines</div><div class="stat-value">@Model.TotalWaiting</div></div>
+    <div class="stat @(Model.BlockedLines > 0 ? "warn" : "")"><div class="stat-label">Lines waiting for restock</div><div class="stat-value">@Model.BlockedLines</div></div>
+    <div class="stat @(Model.StockOuts > 0 ? "warn" : "")"><div class="stat-label">Stock out</div><div class="stat-value">@Model.StockOuts</div></div>
+</div>
+
+<div class="queue-grid">
+    @foreach (var card in Model.Cards)
+    {
+        var p = card.Product;
+        <section class="queue-card @(card.Peeked ? "is-peeked" : "") @(p.State == StockState.StockOut ? "is-out" : "")" id="q-@p.Id" aria-labelledby="q-title-@p.Id">
+            <div class="queue-ribbon"><partial name="_StockRibbon" model="p" /></div>
+            <header class="queue-head">
+                <span class="queue-icon"><i data-lucide="@p.Icon"></i></span>
+                <div>
+                    <h2 id="q-title-@p.Id" class="mb-0">@p.Name</h2>
+                    <span class="muted text-small num">@Fmt.Peso(p.Price) each</span>
+                </div>
+            </header>
+            <dl class="queue-stats">
+                <div><dt>Stock</dt><dd class="num">@p.StockQty</dd></div>
+                <div><dt>Waiting</dt><dd class="num">@card.Waiting</dd></div>
+                <div><dt>Next</dt><dd class="num">@(card.Tickets.Length == 0 ? "—" : card.Tickets[0].Ticket.TransactionNo[^4..])</dd></div>
+            </dl>
+            @if (card.Peeked)
+            {
+                <div class="peek-callout" role="status">
+                    <i data-lucide="eye"></i>
+                    @if (card.Tickets.Length == 0)
+                    {
+                        <span>Peek: walang nakapila.</span>
+                    }
+                    else
+                    {
+                        <span>Peek: <strong class="num">@card.Tickets[0].Ticket.TransactionNo</strong> · @card.Tickets[0].Customer needs <span class="num">@card.Tickets[0].Ticket.Qty</span></span>
+                    }
+                </div>
+            }
+            @if (card.Tickets.Length == 0)
+            {
+                <div class="queue-empty"><i data-lucide="coffee"></i><span>Walang nakapila. No one is waiting.</span></div>
+            }
+            else
+            {
+                <ol class="ticket-line" aria-label="Waiting orders for @p.Name">
+                    @foreach (var t in card.Tickets)
+                    {
+                        <li class="@(t.Position == 1 ? "is-front" : "")">
+                            <span class="ticket-pos num">#@t.Position</span>
+                            <span class="ticket-body">
+                                <a class="num tn" href="/cashier/saved/@t.Ticket.TransactionNo">@t.Ticket.TransactionNo</a>
+                                <span class="muted text-small">@t.Customer</span>
+                            </span>
+                            <span class="ticket-qty num">× @t.Ticket.Qty</span>
+                        </li>
+                    }
+                </ol>
+                @if (card.Blocked)
+                {
+                    <p class="queue-note"><i data-lucide="hourglass"></i> Waiting for restock — @card.Tickets[0].Ticket.TransactionNo needs @card.Tickets[0].Ticket.Qty, only @p.StockQty left.</p>
+                }
+            }
+            <div class="queue-actions">
+                <form method="post" action="/queues/@p.Id/serve" asp-antiforgery="true">
+                    <button class="btn btn-pine btn-sm" type="submit" data-busy-text="Serving…" disabled="@(card.Tickets.Length == 0)"><i data-lucide="hand-platter"></i> Serve next</button>
+                </form>
+                <a class="btn btn-ghost btn-sm" href="/queues/@p.Id/peek"><i data-lucide="eye"></i> Peek</a>
+            </div>
+        </section>
+    }
+</div>

@@ -1,0 +1,25 @@
+@model InventoryRow[]
+<div class="table-wrap">
+    <table class="table inv-table">
+        <thead><tr><th>Product</th><th class="num">Price</th><th class="num">Stock</th><th>Indicator</th><th class="num">Waiting</th><th class="num">Units served</th><th>Restock (auto-serves the line)</th></tr></thead>
+        <tbody>
+            @foreach (var r in Model)
+            {
+                var p = r.Product;
+                <tr class="@(p.State == StockState.StockOut ? "inv-row-out" : p.State == StockState.LastStock ? "inv-row-low" : "")">
+                    <td><span class="inv-name"><i data-lucide="@p.Icon"></i> <strong>@p.Name</strong></span></td>
+                    <td class="num">@Fmt.Peso(p.Price)</td>
+                    <td class="num"><strong>@p.StockQty</strong> <span class="muted text-small">/ last at @p.LowStockLevel</span></td>
+                    <td>
+                        @if (p.State == StockState.StockOut) { <span class="ribbon ribbon-out">Stock out</span> }
+                        else if (p.State == StockState.LastStock) { <span class="ribbon">Last stock!</span> }
+                        else { <span class="badge badge-ok">In stock</span> }
+                    </td>
+                    <td class="num">@r.Waiting@if (r.Blocked) { <span class="badge badge-low ml-1">needs restock</span> }</td>
+                    <td class="num">@r.UnitsSold</td>
+                    <td><partial name="_RestockForm" model="r" /></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
