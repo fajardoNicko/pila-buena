@@ -20,7 +20,7 @@
         <div><dt>Contact</dt><dd class="num">@Fmt.Contact(o.ContactNo)</dd></div>
         <div class="wide"><dt>Address</dt><dd>@o.Address</dd></div>
         <div><dt>Ordered</dt><dd class="num">@Fmt.Date(o.OrderDate)</dd></div>
-        <div><dt>Done</dt><dd class="num">@(o.DoneAt.HasValue ? Fmt.Date(o.DoneAt.Value) : "—")</dd></div>
+        <div><dt>Done</dt><dd class="num">@(o.DoneAt.HasValue ? Fmt.Date(o.DoneAt.Value) : "-")</dd></div>
         @if (o.ClaimedAt.HasValue)
         {
             <div><dt>Claimed</dt><dd class="num">@Fmt.Date(o.ClaimedAt.Value)</dd></div>

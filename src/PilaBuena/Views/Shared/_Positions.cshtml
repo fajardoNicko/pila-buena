@@ -6,7 +6,7 @@
             <i data-lucide="@(p.Served ? "circle-check" : "users")"></i>
             @if (p.Served)
             {
-                <span><strong>@p.ProductName</strong> × <span class="num">@p.Qty</span> — served@(Model.Order.Status == OrderStatus.Claimed ? " and claimed" : ", ready to claim").</span>
+                <span><strong>@p.ProductName</strong> × <span class="num">@p.Qty</span>: served@(Model.Order.Status == OrderStatus.Claimed ? " and claimed" : ", ready to claim").</span>
             }
             else if (p.Position > 0)
             {
@@ -14,7 +14,7 @@
             }
             else
             {
-                <span><strong>@p.ProductName</strong> × <span class="num">@p.Qty</span> — not in line (@Model.Order.Status).</span>
+                <span><strong>@p.ProductName</strong> × <span class="num">@p.Qty</span>: not in line (@Model.Order.Status).</span>
             }
         </li>
     }

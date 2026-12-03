@@ -1,4 +1,4 @@
-# Pila Buena — database (pila_buena.db)
+# Pila Buena: database (pila_buena.db)
 
 ```mermaid
 erDiagram
@@ -95,7 +95,7 @@ erDiagram
 | `orders` | One row per order | `transaction_no` like `TN-261203-0001`; `status` ∈ On Process, Done, Claimed, Cancelled; customer name/contact/address are snapshotted; `done_at`, `claimed_at`, `cancelled_at` timestamps |
 | `order_items` | The product rows of each order | `UNIQUE (order_id, product_id)`; `unit_price` copied at save; `served` 0/1 with `served_at` |
 | `queue_entries` | Persisted product lines | One row per (product, order); waiting = `served_at IS NULL AND cancelled_at IS NULL`; reloaded into the `OrderQueue`s ordered by `queued_at, entry_id`; index `ix_queue_waiting` |
-| `stock_log` | History of stock movements | Opening stock, Restock (+), Served — T.N. (−), Returned — T.N. cancelled (+) |
+| `stock_log` | History of stock movements | Opening stock, Restock (+), Served with T.N. (−), Returned on cancel (+) |
 | `admins` | Admin login | BCrypt `password_hash` (work factor 11), seeded from configuration |
 
 All dates are ISO text `yyyy-MM-dd HH:mm:ss`. Every connection runs `PRAGMA foreign_keys = ON`. Indexes: `ix_orders_customer`, `ix_orders_status_date`, `ix_order_items_product`, `ix_queue_waiting`, `ix_queue_order`, `ix_stock_log_product`.

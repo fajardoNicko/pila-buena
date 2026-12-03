@@ -1,4 +1,4 @@
-# Pila Buena — the queue (FIFO)
+# Pila Buena: the queue (FIFO)
 
 ## 1. Why a queue
 
@@ -6,7 +6,7 @@ A Noche Buena counter has limited stock and many customers wanting the same Chri
 
 ## 2. Layout
 
-Each line is an `OrderQueue` — a singly linked list of nodes with a `front` (served next), a `rear` (newest) and a `count`. Every node holds one `QueueTicket`: the queue entry id from SQLite, the product id, the order id, the T.N. and the quantity wanted.
+Each line is an `OrderQueue`: a singly linked list of nodes with a `front` (served next), a `rear` (newest) and a `count`. Every node holds one `QueueTicket`: the queue entry id from SQLite, the product id, the order id, the T.N. and the quantity wanted.
 
 ```
 Christmas Ham line (OrderQueue, productId = 2, count = 3)
@@ -67,7 +67,7 @@ count--
 
 `Services/PilaService.cs` is the only place that changes the lines.
 
-1. **Plan** (`PlanServing`): for each affected product, walk the line from the front. While stock ≥ the front ticket’s quantity, that ticket will be served and the stock goes down. At the first ticket that needs more than what is left, stop — strict FIFO, nobody behind it jumps the line. Orders whose every item would now be served are marked to become Done.
+1. **Plan** (`PlanServing`): for each affected product, walk the line from the front. While stock ≥ the front ticket’s quantity, that ticket will be served and the stock goes down. At the first ticket that needs more than what is left, stop: strict FIFO, nobody behind it jumps the line. Orders whose every item would now be served are marked to become Done.
 2. **Write** (`WritePlan`) inside one SQLite transaction: set `queue_entries.served_at`, `order_items.served = 1`, subtract `products.stock_qty` (guarded with `stock_qty >= qty`), add a `stock_log` row, set `orders.status = 'Done'` where complete.
 3. **Commit**, then **apply** (`ApplyPlan`): call `Dequeue()` on each product line exactly as many times as planned (checking the dequeued entry id matches the plan), update stock, mark items served and orders Done. If applying ever fails, the whole state is rebuilt from SQLite (`Load`).
 
