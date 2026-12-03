@@ -11,10 +11,18 @@ db.EnsureCreated(
 
 builder.Services.AddSingleton(db);
 builder.Services.AddSingleton(sp => new PilaService(db));
+builder.Services.AddControllersWithViews(o => o.Filters.Add(new Microsoft.AspNetCore.Mvc.AutoValidateAntiforgeryTokenAttribute()));
 
 var app = builder.Build();
 
-app.MapGet("/", (PilaService pila) => string.Join("\n", pila.Products().Select(p => $"{p.Name}: {p.StockQty} in stock, {pila.WaitingCount(p.Id)} waiting")));
+if (!app.Environment.IsDevelopment())
+{
+    app.UseExceptionHandler("/error");
+}
+app.UseStatusCodePagesWithReExecute("/error/{0}");
+app.UseStaticFiles();
+app.UseRouting();
+app.MapControllers();
 
 app.Logger.LogInformation("Pila Buena database: {Path}", db.DatabasePath);
 app.Run();

@@ -1,0 +1,56 @@
+@{
+    var path = Context.Request.Path.Value ?? "/";
+    string Active(string prefix) => (prefix == "/" ? path == "/" || path.StartsWith("/cashier") : path.StartsWith(prefix)) ? "active" : "";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@(ViewData["Title"] is string t ? t + " · " : "")Pila Buena</title>
+    <meta name="description" content="Pila Buena — fair line, full table. Noche Buena ordering with one waiting line per product." />
+    <link rel="icon" href="~/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/handaan.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/pila.css" asp-append-version="true" />
+</head>
+<body>
+    <header class="hd-header">
+        <div class="container">
+            <a class="brand" href="/">
+                <img src="~/img/logo.svg" alt="" />
+                <span>
+                    <span class="brand-name">Pila Buena</span>
+                    <span class="brand-tag">Fair line, full table.</span>
+                </span>
+            </a>
+            <button class="nav-toggle" type="button" aria-label="Open menu" data-nav-toggle><i data-lucide="menu"></i></button>
+            <nav class="hd-nav" data-nav>
+                <a href="/" class="@Active("/")"><i data-lucide="store"></i> Cashier</a>
+                <a href="/queues" class="@Active("/queues")"><i data-lucide="list-ordered"></i> N.B. Items</a>
+            </nav>
+        </div>
+    </header>
+    <div class="banderitas" aria-hidden="true"></div>
+
+    <main class="page">
+        <div class="container">
+            <partial name="_Flash" />
+            @RenderBody()
+        </div>
+    </main>
+
+    <footer class="hd-footer">
+        <div class="container">
+            <span>Pila Buena · part of <strong>Handaan Suite</strong></span>
+            <span>Maligayang Pasko at Manigong Bagong Taon!</span>
+        </div>
+    </footer>
+
+    <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
