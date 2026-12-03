@@ -2,25 +2,22 @@
 @{
     ViewData["Title"] = "On Process / Done";
 }
-<div class="page-head row-between">
-    <div>
-        <p class="eyebrow">Order tracker</p>
-        <h1 class="mb-0">On Process / Done</h1>
-        <p class="mb-0">Orders are listed in the order they arrived. An order moves to Done by itself once every product in it has been served.</p>
-    </div>
+<div class="page-head">
+    <h1 class="sign paint-yellow">On Process / Done</h1>
+    <p class="karatula">Order slips are pinned in the order they arrived. A slip moves to the Done board by itself once every product in it has been served.</p>
 </div>
 
-<form class="search-row" method="get" action="/tracker" role="search">
-    <label class="sr-only" for="q">Search order history</label>
-    <input id="q" name="q" type="search" value="@Model.Query" maxlength="60" placeholder="Search by T.N., customer name or contact number" />
+<form class="search-bar" method="get" action="/tracker" role="search">
+    <label for="q">Hanapin</label>
+    <input id="q" name="q" type="search" value="@Model.Query" maxlength="60" placeholder="T.N., customer name or contact number" />
     <button class="btn btn-primary" type="submit"><i data-lucide="search"></i> Search</button>
     @if (Model.Query != null) { <a class="btn btn-ghost" href="/tracker">Clear</a> }
 </form>
 
 @if (Model.Results != null)
 {
-    <section class="card mb-3" aria-labelledby="results-title">
-        <div class="card-head"><h2 id="results-title">@Model.Results.Length result@(Model.Results.Length == 1 ? "" : "s") for “@Model.Query”</h2></div>
+    <section class="ledger mb-3" aria-labelledby="results-title">
+        <header class="ledger-head"><h2 id="results-title">@Model.Results.Length result@(Model.Results.Length == 1 ? "" : "s") for “@Model.Query”</h2></header>
         @if (Model.Results.Length == 0)
         {
             <div class="empty"><i data-lucide="search-x"></i><h3>Walang nahanap</h3><p>No order matches “@Model.Query”. Try the full T.N. (e.g. TN-261203-0001), part of the name, or the last digits of the contact number.</p></div>
@@ -34,11 +31,11 @@
                         @foreach (var o in Model.Results)
                         {
                             <tr>
-                                <td class="num"><a class="tn" href="/track?tn=@o.TransactionNo">@o.TransactionNo</a></td>
+                                <td class="tnum"><a class="tn" href="/track?tn=@o.TransactionNo">@o.TransactionNo</a></td>
                                 <td>@o.CustomerName</td>
-                                <td class="num">@Fmt.Contact(o.ContactNo)</td>
-                                <td class="num">@Fmt.Date(o.OrderDate)</td>
-                                <td class="num">@o.ServedCount/@o.Items.Length</td>
+                                <td class="tnum">@Fmt.Contact(o.ContactNo)</td>
+                                <td class="tnum">@Fmt.Date(o.OrderDate)</td>
+                                <td class="tnum">@o.ServedCount/@o.Items.Length</td>
                                 <td><span class="@Fmt.StatusBadge(o.Status)">@o.Status</span></td>
                                 <td class="num">@Fmt.Peso(o.TotalSale)</td>
                             </tr>
@@ -50,35 +47,35 @@
     </section>
 }
 
-<div class="tracker-cols">
-    <section class="tracker-col" aria-labelledby="col-process">
-        <header class="tracker-col-head">
-            <h2 id="col-process"><i data-lucide="loader"></i> On Process</h2>
-            <span class="badge badge-low num">@Model.OnProcess.Length</span>
+<div class="boards">
+    <section class="board board-cork" aria-labelledby="col-process">
+        <header class="board-head">
+            <h2 id="col-process" class="sign sign-sm paint-yellow">On Process</h2>
+            <span class="board-count num" aria-label="@Model.OnProcess.Length orders">@Model.OnProcess.Length</span>
         </header>
         @if (Model.OnProcess.Length == 0)
         {
-            <div class="empty"><i data-lucide="coffee"></i><h3>Walang naghihintay</h3><p>No orders are waiting. New orders from the cashier appear here first.</p></div>
+            <div class="empty empty-on-board"><i data-lucide="coffee"></i><h3>Walang naghihintay</h3><p>No orders are waiting. New orders from the cashier are pinned here first.</p></div>
         }
         else
         {
-            <div class="stack">
+            <div class="slip-grid">
                 @foreach (var o in Model.OnProcess) { <partial name="_OrderCard" model="o" /> }
             </div>
         }
     </section>
-    <section class="tracker-col" aria-labelledby="col-done">
-        <header class="tracker-col-head">
-            <h2 id="col-done"><i data-lucide="package-check"></i> Done</h2>
-            <span class="badge badge-gold num">@Model.Done.Length</span>
+    <section class="board board-ply" aria-labelledby="col-done">
+        <header class="board-head">
+            <h2 id="col-done" class="sign sign-sm paint-green">Done</h2>
+            <span class="board-count num" aria-label="@Model.Done.Length orders">@Model.Done.Length</span>
         </header>
         @if (Model.Done.Length == 0)
         {
-            <div class="empty"><i data-lucide="gift"></i><h3>Wala pang tapos</h3><p>Orders land here once every item has been served. Then they can be claimed.</p></div>
+            <div class="empty empty-on-board"><i data-lucide="gift"></i><h3>Wala pang tapos</h3><p>Slips move here once every item has been served. Then they can be claimed.</p></div>
         }
         else
         {
-            <div class="stack">
+            <div class="slip-grid">
                 @foreach (var o in Model.Done) { <partial name="_OrderCard" model="o" /> }
             </div>
         }
@@ -86,5 +83,5 @@
 </div>
 @if (Model.Cancelled > 0)
 {
-    <p class="muted text-small mt-3">@Model.Cancelled cancelled order@(Model.Cancelled == 1 ? "" : "s") hidden from the columns. Search to find them.</p>
+    <p class="fine-print mt-3">@Model.Cancelled cancelled order@(Model.Cancelled == 1 ? "" : "s") hidden from the boards. Search to find them.</p>
 }

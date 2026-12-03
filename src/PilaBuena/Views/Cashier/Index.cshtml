@@ -3,57 +3,62 @@
     ViewData["Title"] = "Cashier";
     var f = Model.Form;
 }
-<section class="hero counter-hero">
+<div class="page-head">
+    <h1 class="sign paint-red">Cashier counter</h1>
+    <p class="karatula">Isulat ang order. Every product has its own pila: the first to order is the first to be served.</p>
     <partial name="_Parol" />
-    <p class="eyebrow">Cashier · Noche Buena counter</p>
-    <h1>Fair line, full table.</h1>
-    <p>Enter the customer and their Noche Buena items. Every product has its own pila, and the first to order is the first to be served.</p>
-</section>
+</div>
 
-<div class="split">
-    <form class="card counter-card" method="post" action="/cashier/orders" asp-antiforgery="true" data-order-form novalidate>
-        <div class="card-head">
-            <h2>New order</h2>
-            <span class="muted text-small">T.N. is generated when you save</span>
-        </div>
-        @if (Model.Errors.Length > 0)
-        {
-            <div class="alert alert-error" role="alert">
-                <i data-lucide="circle-alert"></i>
-                <div><strong>Pakiayos muna:</strong><ul class="mb-0">@foreach (var e in Model.Errors) { <li>@e</li> }</ul></div>
-            </div>
-        }
-        <fieldset class="plain">
-            <legend class="eyebrow">Customer</legend>
-            <div class="field">
-                <label for="CustomerName">Customer name</label>
-                <input id="CustomerName" name="CustomerName" type="text" required maxlength="80" autocomplete="name" value="@f.CustomerName" placeholder="e.g. Maria Clara Santos" />
-            </div>
-            <div class="grid grid-2 gap-tight">
-                <div class="field">
-                    <label for="ContactNo">Contact number</label>
-                    <input id="ContactNo" name="ContactNo" type="tel" required maxlength="20" autocomplete="tel" value="@f.ContactNo" placeholder="0917 123 4567" />
+<div class="counter">
+    <form class="order-pad" method="post" action="/cashier/orders" asp-antiforgery="true" data-order-form novalidate>
+        <div class="pad-sheet">
+            <header class="pad-head">
+                <div class="pad-title">
+                    <span class="pad-title-main">Order slip</span>
+                    <span class="pad-title-sub">Pila Buena · Noche Buena counter</span>
                 </div>
-                <div class="field">
-                    <label for="Address">Address</label>
-                    <input id="Address" name="Address" type="text" required maxlength="200" autocomplete="street-address" value="@f.Address" placeholder="Street, barangay, city" />
+                <div class="pad-no">
+                    <span class="pad-no-label">No.</span>
+                    <span class="pad-no-val">T.N. on save</span>
                 </div>
-            </div>
-        </fieldset>
+            </header>
+            @if (Model.Errors.Length > 0)
+            {
+                <div class="alert alert-error" role="alert">
+                    <i data-lucide="circle-alert"></i>
+                    <div><strong>Pakiayos muna:</strong><ul class="mb-0">@foreach (var e in Model.Errors) { <li>@e</li> }</ul></div>
+                </div>
+            }
+            <fieldset class="pad-section">
+                <legend>Customer</legend>
+                <div class="pad-fields">
+                    <div class="field field-wide">
+                        <label for="CustomerName">Customer name</label>
+                        <input id="CustomerName" name="CustomerName" type="text" required maxlength="80" autocomplete="name" value="@f.CustomerName" placeholder="e.g. Maria Clara Santos" />
+                    </div>
+                    <div class="field">
+                        <label for="ContactNo">Contact number</label>
+                        <input id="ContactNo" name="ContactNo" type="tel" required maxlength="20" autocomplete="tel" value="@f.ContactNo" placeholder="0917 123 4567" />
+                    </div>
+                    <div class="field">
+                        <label for="Address">Address</label>
+                        <input id="Address" name="Address" type="text" required maxlength="200" autocomplete="street-address" value="@f.Address" placeholder="Street, barangay, city" />
+                    </div>
+                </div>
+            </fieldset>
 
-        <fieldset class="plain">
-            <legend class="eyebrow">Products bought</legend>
-            <div class="table-wrap">
-                <table class="table order-rows">
-                    <thead><tr><th>#</th><th>Product</th><th class="num">Price</th><th class="num">Qty</th><th class="num">Subtotal</th><th><span class="sr-only">Remove</span></th></tr></thead>
+            <fieldset class="pad-section">
+                <legend>Products bought</legend>
+                <table class="pad-table order-rows">
+                    <thead><tr><th class="c-no">#</th><th class="c-prod">Product</th><th class="c-price num">Price</th><th class="c-qty num">Qty</th><th class="c-sub num">Subtotal</th><th class="c-rm"><span class="sr-only">Remove</span></th></tr></thead>
                     <tbody data-rows>
                         @for (int i = 0; i < f.Lines.Count; i++)
                         {
                             var line = f.Lines[i];
                             var selected = Model.Products.FirstOrDefault(p => p.Id == line.ProductId);
                             <tr data-row>
-                                <td class="num row-no" data-row-no>@(i + 1)</td>
-                                <td>
+                                <td class="c-no num" data-row-no>@(i + 1)</td>
+                                <td class="c-prod">
                                     <input type="hidden" name="Lines.Index" value="@i" />
                                     <label class="sr-only" for="line-@i">Product @(i + 1)</label>
                                     <select id="line-@i" name="Lines[@i].ProductId" data-product>
@@ -65,69 +70,72 @@
                                     </select>
                                     <small class="stock-note" data-note>@if (selected != null) { @Fmt.StockText(selected) }</small>
                                 </td>
-                                <td class="num" data-price>@(selected == null ? "-" : Fmt.Peso(selected.Price))</td>
-                                <td class="num"><label class="sr-only" for="qty-@i">Quantity @(i + 1)</label><input id="qty-@i" class="qty-input" type="number" name="Lines[@i].Qty" min="1" max="@PilaService.MaxQtyPerLine" value="@(line.Qty > 0 ? line.Qty : 1)" data-qty /></td>
-                                <td class="num" data-subtotal>@(selected == null ? "-" : Fmt.Peso(selected.Price * Math.Max(1, line.Qty)))</td>
-                                <td><button class="btn btn-ghost icon-btn" type="button" data-remove-row aria-label="Remove row @(i + 1)"><i data-lucide="x"></i></button></td>
+                                <td class="c-price num" data-label="Price" data-price>@(selected == null ? "-" : Fmt.Peso(selected.Price))</td>
+                                <td class="c-qty num"><label class="sr-only" for="qty-@i">Quantity @(i + 1)</label><input id="qty-@i" class="qty-input" type="number" name="Lines[@i].Qty" min="1" max="@PilaService.MaxQtyPerLine" value="@(line.Qty > 0 ? line.Qty : 1)" data-qty /></td>
+                                <td class="c-sub num" data-label="Subtotal" data-subtotal>@(selected == null ? "-" : Fmt.Peso(selected.Price * Math.Max(1, line.Qty)))</td>
+                                <td class="c-rm"><button class="btn btn-ghost icon-btn" type="button" data-remove-row aria-label="Remove row @(i + 1)"><i data-lucide="x"></i></button></td>
                             </tr>
                         }
                     </tbody>
-                    <tfoot><tr><td colspan="4">Total sale</td><td class="num" data-total>@Fmt.Peso(f.Lines.Sum(l => (Model.Products.FirstOrDefault(p => p.Id == l.ProductId)?.Price ?? 0) * Math.Max(1, l.Qty)))</td><td></td></tr></tfoot>
+                    <tfoot><tr><td colspan="4" class="pad-total-label">Total sale</td><td class="num pad-total" data-total>@Fmt.Peso(f.Lines.Sum(l => (Model.Products.FirstOrDefault(p => p.Id == l.ProductId)?.Price ?? 0) * Math.Max(1, l.Qty)))</td><td></td></tr></tfoot>
                 </table>
-            </div>
-            <template data-row-template>
-                <tr data-row>
-                    <td class="num row-no" data-row-no></td>
-                    <td>
-                        <input type="hidden" name="Lines.Index" value="__i__" />
-                        <label class="sr-only" for="line-__i__">Product</label>
-                        <select id="line-__i__" name="Lines[__i__].ProductId" data-product>
-                            <option value="0">Choose a product…</option>
-                            @foreach (var p in Model.Products)
-                            {
-                                <option value="@p.Id" data-price="@p.Price.ToString(System.Globalization.CultureInfo.InvariantCulture)" data-stock="@p.StockQty" data-low="@p.LowStockLevel">@p.Name</option>
-                            }
-                        </select>
-                        <small class="stock-note" data-note></small>
-                    </td>
-                    <td class="num" data-price>-</td>
-                    <td class="num"><label class="sr-only" for="qty-__i__">Quantity</label><input id="qty-__i__" class="qty-input" type="number" name="Lines[__i__].Qty" min="1" max="@PilaService.MaxQtyPerLine" value="1" data-qty /></td>
-                    <td class="num" data-subtotal>-</td>
-                    <td><button class="btn btn-ghost icon-btn" type="button" data-remove-row aria-label="Remove row"><i data-lucide="x"></i></button></td>
-                </tr>
-            </template>
-            <div class="row-between mt-2">
-                <button class="btn btn-ghost" type="button" data-add-row data-next-index="@f.Lines.Count"><i data-lucide="plus"></i> Add product row</button>
-                <span class="muted text-small">Prices are rechecked by the counter on save.</span>
-            </div>
-        </fieldset>
+                <template data-row-template>
+                    <tr data-row>
+                        <td class="c-no num" data-row-no></td>
+                        <td class="c-prod">
+                            <input type="hidden" name="Lines.Index" value="__i__" />
+                            <label class="sr-only" for="line-__i__">Product</label>
+                            <select id="line-__i__" name="Lines[__i__].ProductId" data-product>
+                                <option value="0">Choose a product…</option>
+                                @foreach (var p in Model.Products)
+                                {
+                                    <option value="@p.Id" data-price="@p.Price.ToString(System.Globalization.CultureInfo.InvariantCulture)" data-stock="@p.StockQty" data-low="@p.LowStockLevel">@p.Name</option>
+                                }
+                            </select>
+                            <small class="stock-note" data-note></small>
+                        </td>
+                        <td class="c-price num" data-label="Price" data-price>-</td>
+                        <td class="c-qty num"><label class="sr-only" for="qty-__i__">Quantity</label><input id="qty-__i__" class="qty-input" type="number" name="Lines[__i__].Qty" min="1" max="@PilaService.MaxQtyPerLine" value="1" data-qty /></td>
+                        <td class="c-sub num" data-label="Subtotal" data-subtotal>-</td>
+                        <td class="c-rm"><button class="btn btn-ghost icon-btn" type="button" data-remove-row aria-label="Remove row"><i data-lucide="x"></i></button></td>
+                    </tr>
+                </template>
+                <div class="pad-row-tools">
+                    <button class="btn btn-ghost btn-sm" type="button" data-add-row data-next-index="@f.Lines.Count"><i data-lucide="plus"></i> Add product row</button>
+                    <span class="pad-fine">Prices are rechecked by the counter on save.</span>
+                </div>
+            </fieldset>
 
-        <button class="btn btn-primary btn-block mt-3" type="submit" data-busy-text="Saving order…"><i data-lucide="ticket-check"></i> Save order &amp; get T.N.</button>
+            <button class="btn btn-primary btn-block btn-big" type="submit" data-busy-text="Saving order…"><i data-lucide="ticket-check"></i> Save order &amp; get T.N.</button>
+        </div>
     </form>
 
-    <aside class="panel peek-panel" aria-labelledby="peek-title">
-        <div class="card-head">
-            <h2 id="peek-title">Peek · next in line</h2>
-            <a class="btn btn-ghost btn-sm" href="/queues">All lines</a>
-        </div>
-        <ul class="peek-list">
+    <aside class="susunod" aria-labelledby="peek-title">
+        <header class="susunod-head">
+            <h2 id="peek-title"><span class="sign sign-sm paint-cobalt">Susunod</span> <span class="susunod-sub">Peek · next in line</span></h2>
+            <a class="btn btn-ghost btn-sm" href="/queues"><i data-lucide="list-ordered"></i> All lines</a>
+        </header>
+        <ul class="susunod-grid">
             @foreach (var row in Model.Peek)
             {
-                <li class="@(row.Blocked ? "is-blocked" : "")">
-                    <div class="peek-name">
-                        <i data-lucide="@row.Product.Icon"></i>
-                        <strong>@row.Product.Name</strong>
-                        <span class="@Fmt.StockBadge(row.Product)">@Fmt.StockText(row.Product)</span>
+                var p = row.Product;
+                <li class="counter-sign @(row.Next == null ? "is-empty" : "") @(row.Blocked ? "is-blocked" : "") @(p.State == StockState.StockOut ? "is-out" : "")">
+                    <div class="cs-name @Fmt.Paint(p.Id)"><i data-lucide="@p.Icon"></i><strong>@p.Name</strong></div>
+                    <div class="cs-body">
+                        @if (row.Next == null)
+                        {
+                            <span class="cs-label">Susunod</span>
+                            <span class="cs-none">Walang nakapila</span>
+                        }
+                        else
+                        {
+                            <span class="cs-label">Susunod</span>
+                            <span class="cs-big num" aria-hidden="true">@Fmt.Short(row.Next.TransactionNo)</span>
+                            <span class="cs-detail"><span class="num tn">@row.Next.TransactionNo</span> · @row.NextCustomer · needs <span class="num">@row.Next.Qty</span></span>
+                            <span class="cs-wait num">@row.Waiting waiting@(row.Blocked ? " · waiting for restock" : "")</span>
+                        }
                     </div>
-                    @if (row.Next == null)
-                    {
-                        <span class="muted text-small">Walang nakapila</span>
-                    }
-                    else
-                    {
-                        <span class="text-small"><span class="num tn">@row.Next.TransactionNo</span> · @row.NextCustomer · needs <span class="num">@row.Next.Qty</span></span>
-                        <span class="muted text-small num">@row.Waiting waiting@(row.Blocked ? " · waiting for restock" : "")</span>
-                    }
+                    <div class="cs-foot"><span class="@Fmt.StockBadge(p)">@Fmt.StockText(p)</span></div>
                 </li>
             }
         </ul>

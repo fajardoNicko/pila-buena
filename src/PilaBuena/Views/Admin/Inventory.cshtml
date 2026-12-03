@@ -4,18 +4,20 @@
     var f = ViewData["Filter"] as string ?? "all";
 }
 <partial name="_AdminTabs" />
-<div class="row mb-3">
+<div class="filter-row">
     <a class="chip @(f == "all" ? "active" : "")" href="/admin/inventory">All products</a>
     <a class="chip @(f == "low" ? "active" : "")" href="/admin/inventory?filter=low">Last stock</a>
     <a class="chip @(f == "out" ? "active" : "")" href="/admin/inventory?filter=out">Stock out</a>
     <a class="chip @(f == "waiting" ? "active" : "")" href="/admin/inventory?filter=waiting">With people waiting</a>
 </div>
-<p class="muted">Restocking adds to the counter and immediately serves the waiting line first-come, first-served until the stock runs out again.</p>
-@if (Model.Length == 0)
-{
-    <div class="empty"><i data-lucide="package-check"></i><h3>Ayos!</h3><p>No product matches this filter.</p></div>
-}
-else
-{
-    <partial name="_InventoryTable" model="Model" />
-}
+<section class="ledger" aria-labelledby="inv-title">
+    <header class="ledger-head"><h2 id="inv-title">Inventory ledger</h2><p class="ledger-note">Restocking adds to the counter and immediately serves the waiting line first-come, first-served until the stock runs out again.</p></header>
+    @if (Model.Length == 0)
+    {
+        <div class="empty"><i data-lucide="package-check"></i><h3>Ayos!</h3><p>No product matches this filter.</p></div>
+    }
+    else
+    {
+        <partial name="_InventoryTable" model="Model" />
+    }
+</section>

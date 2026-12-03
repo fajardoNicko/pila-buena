@@ -1,0 +1,68 @@
+@model QueueCard
+@{
+    var card = Model;
+    var p = card.Product;
+    var front = card.Tickets.Length == 0 ? null : card.Tickets[0];
+}
+<section class="stall-card @(card.Peeked ? "is-peeked" : "") @(p.State == StockState.StockOut ? "is-out" : "") @(card.Tickets.Length == 0 ? "is-quiet" : "")" id="q-@p.Id" aria-labelledby="q-title-@p.Id">
+    <header class="stall-head @Fmt.Paint(p.Id)">
+        <span class="stall-icon"><i data-lucide="@p.Icon"></i></span>
+        <h3 id="q-title-@p.Id" class="stall-name">@p.Name</h3>
+        <span class="price-tag num"><span class="sr-only">Price </span>@Fmt.PesoShort(p.Price)<small> each</small></span>
+    </header>
+    @if (p.State != StockState.Available)
+    {
+        <div class="stall-flags"><partial name="_StockRibbon" model="p" /></div>
+    }
+    <div class="stall-body">
+        <dl class="chalk">
+            <div><dt>Stock</dt><dd class="num">@p.StockQty</dd></div>
+            <div><dt>Waiting</dt><dd class="num">@card.Waiting</dd></div>
+            <div><dt>Next</dt><dd class="num">@(front == null ? "-" : Fmt.Short(front.Ticket.TransactionNo))</dd></div>
+        </dl>
+        @if (card.Peeked)
+        {
+            <div class="peek-callout" role="status">
+                <i data-lucide="eye"></i>
+                @if (front == null)
+                {
+                    <span>Peek: the line is empty.</span>
+                }
+                else
+                {
+                    <span>Peek: <strong class="num">@front.Ticket.TransactionNo</strong> · @front.Customer needs <span class="num">@front.Ticket.Qty</span></span>
+                }
+            </div>
+        }
+        @if (front == null)
+        {
+            <p class="stall-empty"><i data-lucide="coffee"></i><span>Walang nakapila. No one is waiting.</span></p>
+        }
+        else
+        {
+            <ol class="ticket-line" aria-label="Waiting orders for @p.Name">
+                @foreach (var t in card.Tickets)
+                {
+                    <li class="q-ticket @(t.Position == 1 ? "is-front" : "")">
+                        <span class="q-ticket-no num">#@t.Position</span>
+                        <span class="q-ticket-body">
+                            <a class="num tn" href="/cashier/saved/@t.Ticket.TransactionNo">@t.Ticket.TransactionNo</a>
+                            <span class="q-ticket-who">@t.Customer</span>
+                        </span>
+                        <span class="q-ticket-qty num">× @t.Ticket.Qty</span>
+                    </li>
+                }
+            </ol>
+            @if (card.Blocked)
+            {
+                <p class="stall-note"><i data-lucide="hourglass"></i><span>Waiting for restock: @front.Ticket.TransactionNo needs @front.Ticket.Qty, only @p.StockQty left.</span></p>
+            }
+        }
+    </div>
+    <div class="stall-actions">
+        <form method="post" action="/queues/@p.Id/serve" asp-antiforgery="true">
+            <button class="btn btn-pine" type="submit" data-busy-text="Serving…" disabled="@(card.Tickets.Length == 0)"><i data-lucide="hand-platter"></i> Serve next</button>
+        </form>
+        <a class="btn btn-ghost" href="/queues/@p.Id/peek"><i data-lucide="eye"></i> Peek</a>
+    </div>
+</section>

@@ -2,38 +2,38 @@
 @{
     var o = Model;
     ViewData["Title"] = "Claim slip " + o.TransactionNo;
+    var claimed = o.Status == OrderStatus.Claimed;
 }
-<article class="slip panel ornament">
-    <header class="slip-head">
-        <img src="~/img/logo.svg" alt="" width="56" height="56" />
-        <div>
-            <p class="eyebrow mb-0">Claim slip</p>
-            <h1 class="mb-0">Pila Buena</h1>
-            <span class="muted text-small">Fair line, full table.</span>
-        </div>
-        <span class="@Fmt.StatusBadge(o.Status) slip-status">@o.Status</span>
-    </header>
-    <hr class="gold-rule" />
-    <p class="slip-tn num">@o.TransactionNo</p>
-    <dl class="slip-meta">
-        <div><dt>Customer</dt><dd>@o.CustomerName</dd></div>
-        <div><dt>Contact</dt><dd class="num">@Fmt.Contact(o.ContactNo)</dd></div>
-        <div class="wide"><dt>Address</dt><dd>@o.Address</dd></div>
-        <div><dt>Ordered</dt><dd class="num">@Fmt.Date(o.OrderDate)</dd></div>
-        <div><dt>Done</dt><dd class="num">@(o.DoneAt.HasValue ? Fmt.Date(o.DoneAt.Value) : "-")</dd></div>
-        @if (o.ClaimedAt.HasValue)
-        {
-            <div><dt>Claimed</dt><dd class="num">@Fmt.Date(o.ClaimedAt.Value)</dd></div>
-        }
-    </dl>
-    <div class="table-wrap">
-        <table class="table">
+<article class="claim-slip @(claimed ? "is-claimed" : "")">
+    <div class="claim-main">
+        <header class="claim-head">
+            <img src="~/img/logo.svg" alt="" width="52" height="52" />
+            <div>
+                <p class="claim-kicker">Claim slip</p>
+                <h1 class="claim-brand">Pila Buena</h1>
+                <span class="claim-tag">Fair line, full table.</span>
+            </div>
+            <span class="@Fmt.StatusBadge(o.Status) claim-status">@o.Status</span>
+        </header>
+        <p class="claim-tn num">@o.TransactionNo</p>
+        <dl class="claim-meta">
+            <div><dt>Customer</dt><dd>@o.CustomerName</dd></div>
+            <div><dt>Contact</dt><dd class="num">@Fmt.Contact(o.ContactNo)</dd></div>
+            <div class="wide"><dt>Address</dt><dd>@o.Address</dd></div>
+            <div><dt>Ordered</dt><dd class="num">@Fmt.Date(o.OrderDate)</dd></div>
+            <div><dt>Done</dt><dd class="num">@(o.DoneAt.HasValue ? Fmt.Date(o.DoneAt.Value) : "-")</dd></div>
+            @if (o.ClaimedAt.HasValue)
+            {
+                <div><dt>Claimed</dt><dd class="num">@Fmt.Date(o.ClaimedAt.Value)</dd></div>
+            }
+        </dl>
+        <table class="claim-table">
             <thead><tr><th>Claim</th><th>Product</th><th class="num">Qty</th><th class="num">Price</th><th class="num">Subtotal</th></tr></thead>
             <tbody>
                 @foreach (var i in o.Items)
                 {
                     <tr>
-                        <td><span class="claim-box @(o.Status == OrderStatus.Claimed ? "is-checked" : "")" aria-label="@(o.Status == OrderStatus.Claimed ? "Claimed" : "To claim")"></span></td>
+                        <td><span class="claim-box @(claimed ? "is-checked" : "")" role="img" aria-label="@(claimed ? "Claimed" : "To claim")"></span></td>
                         <td>@i.ProductName</td>
                         <td class="num">@i.Qty</td>
                         <td class="num">@Fmt.Peso(i.UnitPrice)</td>
@@ -43,14 +43,30 @@
             </tbody>
             <tfoot><tr><td colspan="4">Total sale</td><td class="num">@Fmt.Peso(o.TotalSale)</td></tr></tfoot>
         </table>
+        <div class="claim-sign">
+            <span>Released by</span>
+            <span>Received by</span>
+            @if (claimed)
+            {
+                <div class="stamp" aria-hidden="true"><span class="stamp-word">Claimed</span><span class="stamp-date num">@(o.ClaimedAt.HasValue ? Fmt.Date(o.ClaimedAt.Value) : "")</span></div>
+            }
+            else
+            {
+                <div class="stamp-spot" aria-hidden="true">Stamp<br />when claimed</div>
+            }
+        </div>
+        <p class="claim-fine">Present this slip at the Pila Buena counter. Every item above has been served from its line.</p>
     </div>
-    <div class="slip-sign">
-        <span>Released by</span>
-        <span>Received by</span>
-    </div>
-    <p class="text-small muted mt-2 mb-0">Present this slip at the Pila Buena counter. Every item above has been served from its line.</p>
+    <aside class="claim-stub" aria-label="Counter stub">
+        <span class="claim-stub-label">Counter stub</span>
+        <span class="claim-stub-no num">@Fmt.Short(o.TransactionNo)</span>
+        <span class="claim-stub-tn num">@o.TransactionNo</span>
+        <span class="claim-stub-meta num">@o.Items.Length item@(o.Items.Length == 1 ? "" : "s") · @Fmt.Peso(o.TotalSale)</span>
+        <partial name="_Parol" />
+        <span class="claim-stub-who">@o.CustomerName</span>
+    </aside>
 </article>
-<div class="row mt-3 no-print">
+<div class="action-row no-print">
     @if (o.Status == OrderStatus.Done)
     {
         <form method="post" action="/tracker/@o.Id/claim" asp-antiforgery="true">

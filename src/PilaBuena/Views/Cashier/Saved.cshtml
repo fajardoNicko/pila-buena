@@ -7,18 +7,32 @@
 {
     <div class="alert alert-success" role="status"><i data-lucide="party-popper"></i><span>Salamat! The order is saved and in line. Give the customer their T.N.</span></div>
 }
-<section class="panel ornament tn-card">
-    <p class="eyebrow mb-0">Transaction number</p>
-    <p class="tn-big num">@o.TransactionNo</p>
-    <p class="muted">@o.CustomerName · <span class="num">@Fmt.Contact(o.ContactNo)</span> · @Fmt.Date(o.OrderDate)</p>
-    <span class="@Fmt.StatusBadge(o.Status)">@o.Status</span>
-    <span class="muted text-small num">@o.ServedCount of @o.Items.Length served · Total @Fmt.Peso(o.TotalSale)</span>
-    <hr class="gold-rule" />
-    <partial name="_Positions" model="(o, Model.Positions)" />
-</section>
-<div class="row mt-3">
+<div class="saved-layout">
+    <section class="tear-ticket" aria-labelledby="tn-title">
+        <div class="tear-main">
+            <p class="tear-kicker">Pila Buena · your number</p>
+            <p class="tear-big num" aria-hidden="true">@Fmt.Short(o.TransactionNo)</p>
+            <h1 class="tear-tn num" id="tn-title"><span class="sr-only">Transaction number </span>@o.TransactionNo</h1>
+            <p class="tear-who">@o.CustomerName · <span class="num">@Fmt.Contact(o.ContactNo)</span></p>
+            <p class="tear-when num">@Fmt.Date(o.OrderDate)</p>
+        </div>
+        <div class="tear-stub">
+            <span class="tear-stub-label">T.N.</span>
+            <span class="tear-stub-no num">@Fmt.Short(o.TransactionNo)</span>
+            <span class="@Fmt.StatusBadge(o.Status)">@o.Status</span>
+            <span class="tear-stub-meta num">@o.ServedCount of @o.Items.Length served</span>
+            <span class="tear-stub-total num">Total @Fmt.Peso(o.TotalSale)</span>
+        </div>
+    </section>
+    <section class="receipt" aria-labelledby="lines-title">
+        <h2 id="lines-title" class="receipt-title">Places in line</h2>
+        <p class="receipt-sub">One line per product. First to order, first to be served.</p>
+        <partial name="_Positions" model="(o, Model.Positions)" />
+    </section>
+</div>
+<div class="action-row">
     <a class="btn btn-primary" href="/"><i data-lucide="plus"></i> New order</a>
-    <a class="btn btn-secondary" href="/track?tn=@o.TransactionNo"><i data-lucide="users"></i> Track position</a>
+    <a class="btn btn-secondary" href="/track?tn=@o.TransactionNo"><i data-lucide="ticket"></i> Track position</a>
     @if (o.Status == OrderStatus.Done)
     {
         <a class="btn btn-ghost" href="/tracker/@o.TransactionNo/slip"><i data-lucide="printer"></i> Claim slip</a>

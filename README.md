@@ -11,7 +11,7 @@ Pila Buena is the Noche Buena ordering system of **Handaan Suite**. Stock of Chr
 | Frame | What you see | What you can do |
 |---|---|---|
 | **A. Cashier / Customer** (`/`) | Customer name, contact number, address, product rows with price, quantity and subtotal, live total sale, Peek panel with the next customer for every product | Add/remove product rows, adjust quantities, save the order. The system generates the T.N. (`TN-261203-0001`) and shows “You are #N in line for X” per product |
-| **B. N.B. Items** (`/queues`) | One card per product line: waiting T.N.s in order with their positions, number waiting, stock, gold **Last stock!** ribbon or cranberry **Stock out** ribbon, “Waiting for restock” note | **Serve next** (dequeue the front order if stock allows), **Peek** (next customer without removing). Enqueue and auto-serve happen on save and restock |
+| **B. N.B. Items** (`/queues`) | One painted stall sign per product line: waiting T.N.s as numbered tear-off queue tickets in order, number waiting, stock on a small chalkboard, yellow **Last stock!** sign or red **Ubos na / Stock out** sign, “Waiting for restock” note. Lines with people waiting are shown first, quiet lines below | **Serve next** (dequeue the front order if stock allows), **Peek** (next customer without removing). Enqueue and auto-serve happen on save and restock |
 | **C. On Process / Done** (`/tracker`) | Two chronological columns with T.N., customer, products, serving progress (e.g. 2/3 served) and claim status | **Claim** a Done order, print the **claim slip** (`/tracker/{tn}/slip`), **Cancel** an On Process order, search history by T.N., name or contact |
 | Position lookup (`/track`) | “You are #3 in line for Christmas Ham” by T.N. | Customer-facing lookup |
 | **D. Admin** (`/admin`, login) | Dashboard cards (sales today, On Process, Done, low stock / stock out), all products with remaining inventory and indicators, view-only order statuses, total sales, stock log | Restock (auto-serves the line), add a product, filter inventory and orders |
@@ -44,7 +44,7 @@ Operations: `Enqueue`, `Dequeue`, `Peek`, `IsEmpty`, `Count`, plus `PositionOf(o
 
 ## Tech stack
 
-C# / .NET 8, ASP.NET Core MVC with Razor views, plain CSS and JavaScript (shared Handaan design tokens in `wwwroot/css/handaan.css`, app styles in `wwwroot/css/pila.css`), SQLite via `Microsoft.Data.Sqlite`, `BCrypt.Net-Next` for admin passwords, Lucide icons, xUnit tests.
+C# / .NET 8, ASP.NET Core MVC with Razor views, plain CSS and JavaScript (one design system file, `wwwroot/css/palengke.css`; fonts bundled in `wwwroot/fonts` so the app works offline), SQLite via `Microsoft.Data.Sqlite`, `BCrypt.Net-Next` for admin passwords, Lucide icons, xUnit tests.
 
 ## How to run
 
@@ -77,12 +77,14 @@ src/PilaBuena/
   Services/     PilaService (serving, restock, cancel, claim, rebuild from SQLite), AdminAuth
   Controllers/  Cashier, Queues, Tracker, Admin, Error
   Views/        Razor views per frame + shared layout
-  wwwroot/      handaan.css, pila.css, site.js, logo
+  wwwroot/      palengke.css, fonts.css + fonts/, site.js, logo, Lucide
 tests/PilaBuena.Tests/  OrderQueueTests, PersistenceTests, AdminAuthTests
 docs/           DATA_STRUCTURE.md, ERD.md, TESTING.md, screenshots/
 ```
 
 ## Assumptions
+
+**Design note:** the guideline suggests one shared "Pasko sa Gabi" palette and font pair for all four apps. At the client's request, each Handaan Suite app now has its own visual identity instead (Fiestack: fiesta street poster, Kadena Fiesta: komiks and teatro poster, Bodega Buena and Pila Buena: sari-sari and palengke signage). The required data structures, features and database rules are unchanged.
 
 1. **Strict FIFO per product.** A line is served from the front while stock ≥ the front order’s quantity for that product. If the front order needs more than what is left, it waits and nobody behind it skips ahead (the card shows “Waiting for restock”).
 2. **Orders are never refused for low stock.** When a product is out, new orders still join its line and wait; the cashier sees Last stock / Stock out notes on each row and in the Peek panel.
@@ -97,14 +99,24 @@ docs/           DATA_STRUCTURE.md, ERD.md, TESTING.md, screenshots/
 11. Admin orders are **view-only**; claiming and cancelling happen at the tracker counter, which is open to cashier staff (no separate cashier login was specified).
 12. Contact numbers are stored as digits only and one customer record is kept per contact number (name and address are updated on the next order).
 
+## Design
+
+Pila Buena looks like a busy Noche Buena palengke counter, painted the way sari-sari stores and market stalls are: the same system as its sister app Bodega Buena.
+
+- **Type:** Alfa Slab One for sign-painted headings, big queue numbers and prices; Archivo for body and UI, with its width axis used for condensed uppercase labels. Both are bundled in `wwwroot/fonts`.
+- **Palette:** kraft cardboard `#E9D9B8` page, paper white `#FFFDF6`, ink `#141414`, sign red `#D7261E`, chrome yellow `#FFC21A`, cobalt `#1F4FD8`, leaf green `#1E8A3E`, with darker red and green for small text.
+- **Motifs:** a red and white scalloped awning over a cobalt corrugated-tin header with a hand-painted **Pila Buena** stall sign; jeepney stripe bands with chevrons as dividers; hard 3px ink borders and hard offset shadows; painted plywood, cork and chalkboard textures drawn in CSS; receipt paper with zig-zag torn edges; a few parol stars.
+- **Per screen:** the cashier is a carbon-copy order slip with a row of small **Susunod** counter signs (Peek); a saved order prints a big tear-off T.N. ticket; every N.B. item is a painted stall sign with tear-off queue tickets, a chalkboard for stock and painted Last stock! / Ubos na signs; On Process / Done are a cork board and a plywood board with pinned order slips and punched-hole progress; the position page is a big queue ticket (“You are #N”); the claim slip is a ticket stub with a perforated counter stub and a CLAIMED rubber stamp; admin is a back-office ledger with a painted tally board for sales.
+
 ## Screenshots
 
 | | |
 |---|---|
-| ![Cashier](docs/screenshots/01-cashier.png) Cashier / Customer | ![Saved order](docs/screenshots/02-order-saved.png) Saved order with positions |
-| ![N.B. Items](docs/screenshots/03-nb-items-queues.png) N.B. Items lines with Peek | ![Tracker](docs/screenshots/04-on-process-done.png) On Process / Done |
-| ![Position](docs/screenshots/05-position-in-line.png) “You are #N in line” | ![Claim slip](docs/screenshots/06-claim-slip.png) Claim slip |
-| ![Admin login](docs/screenshots/07-admin-login.png) Admin sign in | ![Admin dashboard](docs/screenshots/08-admin-dashboard.png) Admin dashboard |
-| ![Admin inventory](docs/screenshots/09-admin-inventory.png) Inventory & restock | |
+| ![Cashier](docs/screenshots/01-cashier.png) Cashier order slip with Susunod signs | ![Saved order](docs/screenshots/02-order-saved.png) Tear-off T.N. and places in line |
+| ![N.B. Items](docs/screenshots/03-nb-items-queues.png) N.B. Items stall signs with Peek | ![Tracker](docs/screenshots/04-on-process-done.png) On Process / Done boards |
+| ![Position](docs/screenshots/05-position-in-line.png) “You are #N in line” | ![Claim slip](docs/screenshots/06-claim-slip.png) Claim slip with CLAIMED stamp |
+| ![Admin login](docs/screenshots/07-admin-login.png) Admin sign in | ![Admin dashboard](docs/screenshots/08-admin-dashboard.png) Dashboard tally board and ledger |
+| ![Admin inventory](docs/screenshots/09-admin-inventory.png) Inventory ledger & restock | ![Mobile cashier](docs/screenshots/10-mobile-cashier.png) Cashier at 360px |
+| ![Mobile N.B. Items](docs/screenshots/11-mobile-nb-items.png) N.B. Items at 360px | ![Mobile position](docs/screenshots/12-mobile-position.png) Position at 360px |
 
 Part of **Handaan Suite**: Pila Buena, Fiestack, Kadena Fiesta and Bodega Buena.
