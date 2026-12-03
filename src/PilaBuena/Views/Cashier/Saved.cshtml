@@ -14,28 +14,14 @@
     <span class="@Fmt.StatusBadge(o.Status)">@o.Status</span>
     <span class="muted text-small num">@o.ServedCount of @o.Items.Length served · Total @Fmt.Peso(o.TotalSale)</span>
     <hr class="gold-rule" />
-    <ul class="position-list">
-        @foreach (var p in Model.Positions)
-        {
-            <li class="@(p.Served ? "is-served" : p.WaitingForRestock ? "is-blocked" : "")">
-                <i data-lucide="@(p.Served ? "circle-check" : "users")"></i>
-                @if (p.Served)
-                {
-                    <span><strong>@p.ProductName</strong> × <span class="num">@p.Qty</span> — served, ready to claim.</span>
-                }
-                else if (p.Position > 0)
-                {
-                    <span>You are <strong class="num">#@p.Position</strong> in line for <strong>@p.ProductName</strong> × <span class="num">@p.Qty</span> <span class="muted num">(@p.InLine waiting)</span>@if (p.WaitingForRestock) { <span class="badge badge-low">Waiting for restock</span> }</span>
-                }
-                else
-                {
-                    <span><strong>@p.ProductName</strong> — not in line (@o.Status).</span>
-                }
-            </li>
-        }
-    </ul>
+    <partial name="_Positions" model="(o, Model.Positions)" />
 </section>
 <div class="row mt-3">
     <a class="btn btn-primary" href="/"><i data-lucide="plus"></i> New order</a>
+    <a class="btn btn-secondary" href="/track?tn=@o.TransactionNo"><i data-lucide="users"></i> Track position</a>
+    @if (o.Status == OrderStatus.Done)
+    {
+        <a class="btn btn-ghost" href="/tracker/@o.TransactionNo/slip"><i data-lucide="printer"></i> Claim slip</a>
+    }
     <a class="btn btn-ghost" href="/queues"><i data-lucide="list-ordered"></i> View lines</a>
 </div>

@@ -1,0 +1,63 @@
+@model Order
+@{
+    var o = Model;
+    ViewData["Title"] = "Claim slip " + o.TransactionNo;
+}
+<article class="slip panel ornament">
+    <header class="slip-head">
+        <img src="~/img/logo.svg" alt="" width="56" height="56" />
+        <div>
+            <p class="eyebrow mb-0">Claim slip</p>
+            <h1 class="mb-0">Pila Buena</h1>
+            <span class="muted text-small">Fair line, full table.</span>
+        </div>
+        <span class="@Fmt.StatusBadge(o.Status) slip-status">@o.Status</span>
+    </header>
+    <hr class="gold-rule" />
+    <p class="slip-tn num">@o.TransactionNo</p>
+    <dl class="slip-meta">
+        <div><dt>Customer</dt><dd>@o.CustomerName</dd></div>
+        <div><dt>Contact</dt><dd class="num">@Fmt.Contact(o.ContactNo)</dd></div>
+        <div class="wide"><dt>Address</dt><dd>@o.Address</dd></div>
+        <div><dt>Ordered</dt><dd class="num">@Fmt.Date(o.OrderDate)</dd></div>
+        <div><dt>Done</dt><dd class="num">@(o.DoneAt.HasValue ? Fmt.Date(o.DoneAt.Value) : "—")</dd></div>
+        @if (o.ClaimedAt.HasValue)
+        {
+            <div><dt>Claimed</dt><dd class="num">@Fmt.Date(o.ClaimedAt.Value)</dd></div>
+        }
+    </dl>
+    <div class="table-wrap">
+        <table class="table">
+            <thead><tr><th>Claim</th><th>Product</th><th class="num">Qty</th><th class="num">Price</th><th class="num">Subtotal</th></tr></thead>
+            <tbody>
+                @foreach (var i in o.Items)
+                {
+                    <tr>
+                        <td><span class="claim-box @(o.Status == OrderStatus.Claimed ? "is-checked" : "")" aria-label="@(o.Status == OrderStatus.Claimed ? "Claimed" : "To claim")"></span></td>
+                        <td>@i.ProductName</td>
+                        <td class="num">@i.Qty</td>
+                        <td class="num">@Fmt.Peso(i.UnitPrice)</td>
+                        <td class="num">@Fmt.Peso(i.LineTotal)</td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot><tr><td colspan="4">Total sale</td><td class="num">@Fmt.Peso(o.TotalSale)</td></tr></tfoot>
+        </table>
+    </div>
+    <div class="slip-sign">
+        <span>Released by</span>
+        <span>Received by</span>
+    </div>
+    <p class="text-small muted mt-2 mb-0">Present this slip at the Pila Buena counter. Every item above has been served from its line.</p>
+</article>
+<div class="row mt-3 no-print">
+    @if (o.Status == OrderStatus.Done)
+    {
+        <form method="post" action="/tracker/@o.Id/claim" asp-antiforgery="true">
+            <input type="hidden" name="returnUrl" value="/tracker/@o.TransactionNo/slip" />
+            <button class="btn btn-primary" type="submit" data-busy-text="Claiming…"><i data-lucide="package-check"></i> Mark as claimed</button>
+        </form>
+    }
+    <button class="btn btn-secondary" type="button" data-print><i data-lucide="printer"></i> Print claim slip</button>
+    <a class="btn btn-ghost" href="/tracker">Back to tracker</a>
+</div>
